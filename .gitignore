@@ -16,3 +16,4 @@ screens/**/raw/
 screens/tmp/
 test-results/
 *.log
+.ext-build/
