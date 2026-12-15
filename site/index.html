@@ -15,7 +15,13 @@
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="./"><span class="logo" aria-hidden="true">🔭</span> ScoutAhead</a>
-      <nav><a href="#install">Install</a><a href="#check" id="nav-check">Check a link or ask <span class="unread-badge" id="nav-unread" hidden aria-label="unread messages">0</span></a><a href="#agents">For agents</a></nav>
+      <form id="check-form" class="top-check" autocomplete="off" role="search">
+        <label for="url-input" class="sr-only">Link to check</label>
+        <input id="url-input" name="url" type="text" inputmode="url" placeholder="Paste a link to check" required>
+        <button type="submit" aria-label="Check this link">Check</button>
+      </form>
+      <nav><a href="#install">Install</a><a href="#agents">For agents</a></nav>
+      <button type="button" class="assistant-toggle" id="assistant-toggle" aria-controls="assistant-panel" aria-expanded="false">💬 Assistant <span class="unread-badge" id="nav-unread" hidden aria-label="unread messages">0</span></button>
     </div>
   </header>
 
@@ -30,7 +36,7 @@
             <a class="hero-how" href="#install">See how to install</a>
           </p>
           <p class="hero-note">Free &middot; Works with Chrome and Edge &middot; About 2 minutes to install</p>
-          <p class="hero-alt">No extension? <a href="#check">Check a link or ask on this page</a>.</p>
+          <p class="hero-alt">No extension? <a href="#check">Check a link here</a>.</p>
         </div>
         <figure class="hero-visual">
           <img src="hero-hover-card.png" alt="The ScoutAhead hover card next to a link, showing &quot;Looks safe&quot;, a short summary, the malware check, the page check and popularity" width="560" height="460">
@@ -139,48 +145,6 @@
       </div>
     </section>
 
-    <section class="band check-later" id="check">
-      <div class="wrap">
-        <h2>Check a link or ask ScoutAhead</h2>
-        <h3 class="sub-h">Quick check</h3>
-        <p>Paste any web address. ScoutAhead visits it for you on a safe relay, checks blocklists, the domain's age, look-alike brand names and popularity, then tells you in plain words whether to open it.</p>
-        <form id="check-form" class="check-form" autocomplete="off">
-          <label for="url-input" class="sr-only">Link to check</label>
-          <input id="url-input" name="url" type="text" inputmode="url" placeholder="https://example.com/some/page" required>
-          <button type="submit">Scout it</button>
-        </form>
-        <p class="examples">Try:
-          <button type="button" class="chip" data-example="https://www.google.com">google.com</button>
-          <button type="button" class="chip" data-example="https://www.cwa.gov.tw">cwa.gov.tw</button>
-          <button type="button" class="chip" data-example="https://testsafebrowsing.appspot.com/s/phishing.html">phishing test page</button>
-          <button type="button" class="chip" data-example="https://paypa1-login.com">paypa1-login.com</button>
-        </p>
-        <div class="results">
-          <article id="report" class="report" hidden aria-live="polite"></article>
-          <aside class="recent">
-            <div class="recent-head"><h2>Recent checks</h2><button type="button" id="clear-history" class="linklike">Clear</button></div>
-            <ul id="recent-list"></ul>
-          </aside>
-        </div>
-        <div class="ask-block">
-          <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-            <h3 id="assistant-heading">Or ask in plain words <span class="unread-badge" id="chat-unread" hidden aria-label="unread messages">0</span></h3>
-            <p>Paste one or more links, or ask about earlier checks. The assistant runs the same checks as the quick check above and explains them. No account or key needed.</p>
-            <p class="assistant-note">Your messages and this page's data are processed by ScoutAhead's AI model to answer you. You confirm anything that cannot be undone before it happens.</p>
-            <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the quick check above.</p>
-            <div id="agent-app">
-              <div data-ns-slot="header"></div>
-              <div class="assistant-panels">
-                <div data-ns-slot="chat"></div>
-                <div data-ns-slot="agents"></div>
-              </div>
-              <div data-ns-slot="settings"></div>
-            </div>
-          </section>
-        </div>
-      </div>
-    </section>
-
     <section class="wrap" id="agents">
       <h2>For AI agents and other agent websites</h2>
       <p>Agents are easier to trick into opening a bad link than people. Any agent can ask ScoutAhead first:</p>
@@ -191,6 +155,39 @@
       </ul>
     </section>
   </main>
+
+  <aside class="assistant-panel" id="assistant-panel" aria-label="ScoutAhead assistant" aria-hidden="true">
+    <span id="check" class="anchor"></span>
+    <div class="panel-head">
+      <strong>ScoutAhead Assistant <span class="unread-badge" id="chat-unread" hidden aria-label="unread messages">0</span></strong>
+      <button type="button" class="panel-close" id="assistant-close" aria-label="Close the assistant">✕</button>
+    </div>
+    <div class="panel-body">
+      <details class="panel-report" id="panel-report">
+        <summary>Full report</summary>
+        <div class="results">
+          <article id="report" class="report" hidden aria-live="polite"></article>
+          <aside class="recent">
+            <div class="recent-head"><h2>Recent checks</h2><button type="button" id="clear-history" class="linklike">Clear</button></div>
+            <ul id="recent-list"></ul>
+          </aside>
+        </div>
+      </details>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading" class="sr-only">Ask ScoutAhead</h2>
+        <p class="assistant-note">Ask about any link in plain words. No account or key needed. Your messages are processed by ScoutAhead's AI model; you confirm anything that cannot be undone.</p>
+        <p id="assistant-status" role="status">Connecting the assistant…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </div>
+  </aside>
 
   <footer class="wrap foot">
     <p>ScoutAhead can't catch every threat, and it can sometimes flag a safe site by mistake. Stay careful. ScoutAhead gives evidence, not a guarantee. Safety data: Google Safe Browsing (when enabled; advisory provided by Google), VirusTotal, public domain registration records and public popularity rankings. Built on the open agentic web spec.</p>
@@ -235,11 +232,32 @@
   })();
   </script>
   <script>
-  // Links from the hover card open the full report (?url=...); the URL box now sits lower, so jump to it.
+  // The assistant panel: opened by the header check, the Assistant button, or the #check / #assistant anchors.
   (function () {
-    if (!new URLSearchParams(location.search).get('url')) return;
-    var go = function () { var s = document.getElementById('check'); if (s) s.scrollIntoView(); };
-    if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+    var panel = document.getElementById('assistant-panel');
+    var toggle = document.getElementById('assistant-toggle');
+    if (!panel || !toggle) return;
+    function setOpen(open) {
+      panel.classList.toggle('open', open);
+      panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('panel-open', open);
+    }
+    window.ScoutPanel = { open: function () { setOpen(true); }, close: function () { setOpen(false); } };
+    toggle.addEventListener('click', function () { setOpen(!panel.classList.contains('open')); });
+    document.getElementById('assistant-close').addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('open')) setOpen(false); });
+    document.getElementById('check-form').addEventListener('submit', function () { setOpen(true); });
+    function fromHash() {
+      if (location.hash === '#check' || location.hash === '#assistant') {
+        setOpen(true);
+        if (location.hash === '#check') document.getElementById('url-input').focus();
+      }
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+    // A full report link from the extension (?url=...) opens the panel with the report shown.
+    if (new URLSearchParams(location.search).get('url')) { setOpen(true); document.getElementById('panel-report').open = true; }
   })();
   </script>
 </body>
