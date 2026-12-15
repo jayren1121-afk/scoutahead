@@ -76,6 +76,12 @@ site/config.js uses the same origin as the relay when the site is hosted, and ht
 
 Redeploy after changes: "cd relay && npx wrangler deploy" (run "npm run build" first if the network files changed).
 
+### Keyless assistant chat
+
+The site's chat needs no visitor key. The manifest declares a publisher-funded router (llm_router.publisher_funded) at /llm/v1, and the Worker answers POST /llm/v1/chat/completions by forwarding to Gemini's OpenAI-compatible endpoint with the Worker secret GEMINI_API_KEY (never sent to the browser). Guards: same-origin only, max_tokens capped at 1500, a request size cap, and about 40 model calls per IP per hour counted in KV. Free Gemini keys have a small daily quota per model, so the proxy tries gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.7-flash and gemini-3.8-flash in order (override with the CHAT_MODELS variable). When everything is used up the chat shows a plain message that points to the quick-check box and the extension.
+
+A finished quick check is also posted into the chat as a plain-words assistant message built on the page (no AI call), with an unread badge on the nav entry until the chat is in view.
+
 ### Pointing the extension at the relay
 
 The extension's default relay and site URLs are the live Worker above, so a fresh install works without setup. To use a local relay instead, open the extension's settings (click the ScoutAhead icon), set **Relay URL** to http://localhost:8787 and **ScoutAhead site** to http://127.0.0.1:8090/, then save and reload open tabs.

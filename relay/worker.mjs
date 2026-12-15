@@ -2,12 +2,14 @@
 // one workers.dev URL. Keys come from Worker secrets (wrangler secret put NAME); the shared cache is
 // the KV namespace bound as LINKSCOUT_KV; deep scans continue after the response with ctx.waitUntil.
 import { handle } from "./src/handler.mjs";
+import { handleLlm } from "./src/llm-proxy.mjs";
 
 const RELAY_PATHS = [/^\/api\//, /^\/mcp(\/|$)/, /^\/health$/];
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/llm/")) return handleLlm(request, env);
     if (RELAY_PATHS.some((re) => re.test(url.pathname))) {
       const cfg = { ...env, mock: env.MOCK === "1" };
       return handle(request, cfg, { waitUntil: (p) => ctx.waitUntil(p) });

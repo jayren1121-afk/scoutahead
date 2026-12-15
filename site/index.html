@@ -15,7 +15,7 @@
   <header class="top">
     <div class="wrap top-row">
       <a class="brand" href="./"><span class="logo" aria-hidden="true">🔭</span> ScoutAhead</a>
-      <nav><a href="#check">Check a link</a><a href="#install">Install</a><a href="#agents">For agents</a><a href="#assistant">Assistant</a></nav>
+      <nav><a href="#install">Install</a><a href="#check" id="nav-check">Check a link or ask <span class="unread-badge" id="nav-unread" hidden aria-label="unread messages">0</span></a><a href="#agents">For agents</a></nav>
     </div>
   </header>
 
@@ -30,7 +30,7 @@
             <a class="hero-how" href="#install">See how to install</a>
           </p>
           <p class="hero-note">Free &middot; Works with Chrome and Edge &middot; About 2 minutes to install</p>
-          <p class="hero-alt">No extension? <a href="#check">Check a link on this page</a>.</p>
+          <p class="hero-alt">No extension? <a href="#check">Check a link or ask on this page</a>.</p>
         </div>
         <figure class="hero-visual">
           <img src="hero-hover-card.png" alt="The ScoutAhead hover card next to a link, showing &quot;Looks safe&quot;, a short summary, the malware check, the page check and popularity" width="560" height="460">
@@ -141,7 +141,8 @@
 
     <section class="band check-later" id="check">
       <div class="wrap">
-        <h2>No extension? Check a link here</h2>
+        <h2>Check a link or ask ScoutAhead</h2>
+        <h3 class="sub-h">Quick check</h3>
         <p>Paste any web address. ScoutAhead visits it for you on a safe relay, checks blocklists, the domain's age, look-alike brand names and popularity, then tells you in plain words whether to open it.</p>
         <form id="check-form" class="check-form" autocomplete="off">
           <label for="url-input" class="sr-only">Link to check</label>
@@ -161,6 +162,22 @@
             <ul id="recent-list"></ul>
           </aside>
         </div>
+        <div class="ask-block">
+          <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+            <h3 id="assistant-heading">Or ask in plain words <span class="unread-badge" id="chat-unread" hidden aria-label="unread messages">0</span></h3>
+            <p>Paste one or more links, or ask about earlier checks. The assistant runs the same checks as the quick check above and explains them. No account or key needed.</p>
+            <p class="assistant-note">Your messages and this page's data are processed by ScoutAhead's AI model to answer you. You confirm anything that cannot be undone before it happens.</p>
+            <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the quick check above.</p>
+            <div id="agent-app">
+              <div data-ns-slot="header"></div>
+              <div class="assistant-panels">
+                <div data-ns-slot="chat"></div>
+                <div data-ns-slot="agents"></div>
+              </div>
+              <div data-ns-slot="settings"></div>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
 
@@ -172,24 +189,6 @@
         <li><strong>Discovery:</strong> <a href=".well-known/nsdeploy.json">.well-known/nsdeploy.json</a>, <a href=".well-known/nsdeploy-agent.json">nsdeploy-agent.json</a>, <a href="agent-mcp.json">agent-mcp.json</a>, <a href="links.json">links.json</a>.</li>
         <li><strong>MCP tools:</strong> the ScoutAhead relay serves <code>check_url</code>, <code>summarize_url</code>, <code>read_page</code> and <code>recent_checks</code> over MCP (streamable HTTP) at <code id="relay-url">/mcp</code> on the relay.</li>
       </ul>
-    </section>
-
-    <section class="wrap">
-<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-  <h2 id="assistant-heading">Ask ScoutAhead</h2>
-  <p>Paste one or more links, or ask about earlier checks. The assistant runs the same checks as the form above and explains them.</p>
-  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
-  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
-  <div id="agent-app">
-    <div data-ns-slot="header"></div>
-    <div class="assistant-panels">
-      <div data-ns-slot="chat"></div>
-      <div data-ns-slot="agents"></div>
-    </div>
-    <div data-ns-slot="settings"></div>
-  </div>
-</section>
-
     </section>
   </main>
 

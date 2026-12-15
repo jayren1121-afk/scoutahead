@@ -233,3 +233,17 @@ body > dialog button { margin-right: 8px; }
   .check-later .check-form { flex-direction:column; }
   .check-later .check-form button { padding:12px 26px; }
 }
+
+/* One section for the quick check and the chat */
+.sub-h { margin:18px 0 4px; font-size:20px; color:var(--teal); }
+.ask-block { margin-top:34px; padding-top:6px; border-top:2px solid var(--line); }
+.ask-block .assistant { margin-top:18px; }
+.ask-block .assistant h3 { margin:0 0 6px; font-size:20px; color:var(--teal); }
+/* The assistant is free for visitors: no key, no provider settings. The settings mount stays in
+   the page (the runtime needs it) but is not shown. */
+#agent-app [data-ns-slot="settings"] { display:none !important; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
+@media (max-width:800px) { #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 520px; } }
+.unread-badge { display:inline-block; min-width:18px; padding:0 6px; border-radius:999px; background:#dc1e1e; color:#fff; font-size:12px; font-weight:700; line-height:18px; text-align:center; vertical-align:middle; }
+.unread-badge[hidden] { display:none; }
+#agent-app .ns-msg.ns-local { white-space:pre-wrap; }

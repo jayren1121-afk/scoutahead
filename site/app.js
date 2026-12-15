@@ -29,7 +29,7 @@ class ScoutAheadPage {
   }
 
   /** Check a link: safety and popularity first. Returns the report or {ok:false, reason}. */
-  async checkLink(url) {
+  async checkLink(url, opts = {}) {
     const v = ScoutClient.validate(url);
     if (!v.ok) { this.showError(v.reason); return v; }
     this.showLoading(v.url);
@@ -45,8 +45,20 @@ class ScoutAheadPage {
       this.render();
     });
     if (!report.ok) { this.showError(report.reason); return { ok: false, reason: report.reason }; }
-    if (!entry.summary && report.status === "final") this.loadSummary(entry); // fast-tier results have no summary yet
+    if (!entry.summary && report.status === "final") { // fast-tier results have no summary yet
+      const loading = this.loadSummary(entry);
+      if (opts.announce) await Promise.race([loading, new Promise((done) => setTimeout(done, 8000))]);
+    }
+    if (opts.announce && report.status === "final") this.announce(entry);
     return this.publicCheck(entry);
+  }
+
+  /** Tell the page's chat about a finished check (see site.js). The text is built here; no AI call. */
+  announce(entry) {
+    try {
+      const text = this.view.chatMessage(entry.report, entry.summary);
+      if (text && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("scoutahead:checked", { detail: { url: entry.url, text } }));
+    } catch { /* the chat note is optional */ }
   }
 
   /** Three-sentence summary of a page. */
@@ -207,13 +219,13 @@ class ScoutAheadPage {
 
   wire() {
     const form = this.el("check-form");
-    form?.addEventListener("submit", (e) => { e.preventDefault(); this.checkLink(this.el("url-input").value); });
-    for (const b of document.querySelectorAll("[data-example]")) b.addEventListener("click", () => { this.el("url-input").value = b.dataset.example; this.checkLink(b.dataset.example); });
+    form?.addEventListener("submit", (e) => { e.preventDefault(); this.checkLink(this.el("url-input").value, { announce: true }); });
+    for (const b of document.querySelectorAll("[data-example]")) b.addEventListener("click", () => { this.el("url-input").value = b.dataset.example; this.checkLink(b.dataset.example, { announce: true }); });
     this.el("clear-history")?.addEventListener("click", () => this.clearHistory());
     this.render();
     // Full report links from the extension: ?url=<link>
     const asked = new URLSearchParams(location.search).get("url");
-    if (asked) { this.el("url-input").value = asked; this.checkLink(asked); }
+    if (asked) { this.el("url-input").value = asked; this.checkLink(asked, { announce: true }); }
   }
 }
 

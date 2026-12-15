@@ -32,7 +32,7 @@ export function banner(r) {
 
 export function whatItIs(r, summary) {
   if (!r || r.ok === false) return null;
-  const sum = summary?.summary || r.summary?.summary;
+  let sum = summary?.summary || r.summary?.summary;
   if (r.status !== "final") return { text: "Checking the page…", pending: true };
   if (sum && /answered (our visit )?with error|provider answered|\b429\b|Too Many Requests/i.test(sum)) sum = null;
   if (sum) {
@@ -149,4 +149,21 @@ export function topReasons(r, max = 3) {
 export function footerText(r) {
   if (!r || !r.checkedAt) return "ScoutAhead";
   return agoText(r.checkedAt) + (r.cached ? " (shared result)" : "");
+}
+
+/** Plain-words chat message for a finished check. Built locally from the check data; no AI call. */
+export function chatMessage(r, summary) {
+  if (!r || r.ok === false || r.status !== "final") return "";
+  const b = banner(r);
+  const [lists, , pop] = rows(r);
+  const who = r.host || r.url || "this link";
+  const out = [b.icon + " " + who + ": " + b.text + "."];
+  const reasons = (r.verdict === "safe") ? [] : topReasons(r, 2);
+  if (reasons.length) out.push(reasons.join(" "));
+  if (pop) out.push("Age and popularity: " + pop.text + ".");
+  if (lists) out.push("Safety lists: " + String(lists.text || "").replace(/\.$/, "") + ".");
+  const w = whatItIs(r, summary);
+  if (w && !w.pending && !w.muted && (w.full || w.text)) out.push("What it is: " + (w.full || w.text));
+  out.push("Ask me anything about this link.");
+  return out.join("\n\n");
 }

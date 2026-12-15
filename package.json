@@ -12,7 +12,7 @@
     "testpage": "python3 -m http.server 8095 --bind 127.0.0.1 --directory testpage",
     "build": "cd site && node ${AGENTIC_WEB:-/tmp/agentic-web}/skills/agentify-website/scripts/build_network.mjs link_scout.hocon --manifest agent-manifest.json",
     "check": "cd site && node ${AGENTIC_WEB:-/tmp/agentic-web}/skills/agentify-website/scripts/build_network.mjs link_scout.hocon --manifest agent-manifest.json --check",
-    "test": "node --test tests/unit.test.mjs tests/linking/linking.test.mjs",
+    "test": "node --test tests/unit.test.mjs tests/llm-proxy.test.mjs tests/linking/linking.test.mjs",
     "e2e": "node tests/e2e/screens.mjs"
   },
   "author": "",

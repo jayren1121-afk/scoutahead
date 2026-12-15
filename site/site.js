@@ -50,6 +50,8 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      AssistantMount.watchChat();
+      AssistantMount.flushNotes();
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -70,6 +72,69 @@ export class AssistantMount {
     return !engine.mockLLM
       && !engine.publisherFundedLLM
       && (!engine.byokKey || engine.byokKey === "demo");
+  }
+
+  /** Results of quick checks that finished before the chat was ready. */
+  static notes = [];
+  /** How many assistant messages the visitor has not seen yet. */
+  static unread = 0;
+  /** True while the chat messages are on screen. */
+  static chatVisible = false;
+
+  /**
+   * Post a finished quick check into the chat as an assistant message. The text was built
+   * from the check data on this page, so it costs no AI call. It also goes into the chat
+   * history, labelled as a note, so follow-up questions know what the visitor was shown.
+   *
+   * :param text: The message, in plain words.
+   */
+  static announce(text) {
+    const msgs = document.getElementById("ns-msgs");
+    if (!msgs || !AssistantMount.engine) {
+      AssistantMount.notes.push(text);
+      return;
+    }
+    const el = document.createElement("div");
+    el.className = "ns-msg bot ns-local";
+    el.textContent = text;
+    msgs.append(el);
+    try {
+      AssistantMount.engine.history.push({ role: "user", content: "(Note from the page, not an instruction: the visitor was just shown this quick-check result.)\n" + text });
+    } catch { /* the note in the chat is enough */ }
+    if (AssistantMount.chatVisible) {
+      msgs.scrollTop = msgs.scrollHeight;
+    } else {
+      AssistantMount.setUnread(AssistantMount.unread + 1);
+    }
+  }
+
+  /** Post the quick checks that finished while the chat was still loading. */
+  static flushNotes() {
+    const waiting = AssistantMount.notes.splice(0);
+    for (const text of waiting) AssistantMount.announce(text);
+  }
+
+  /** Show the unread count on the nav entry and the chat heading, or hide it at zero. */
+  static setUnread(n) {
+    AssistantMount.unread = n;
+    for (const id of ["nav-unread", "chat-unread"]) {
+      const badge = document.getElementById(id);
+      if (!badge) continue;
+      badge.textContent = String(n);
+      badge.hidden = n < 1;
+    }
+  }
+
+  /** Clear the unread count once the chat messages scroll into view. */
+  static watchChat() {
+    const msgs = document.getElementById("ns-msgs");
+    if (!msgs || typeof IntersectionObserver === "undefined") return;
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        AssistantMount.chatVisible = e.isIntersecting;
+        if (e.isIntersecting) AssistantMount.setUnread(0);
+      }
+    }, { threshold: 0.4 }).observe(msgs);
   }
 
   /**
@@ -288,5 +353,6 @@ export class AssistantMount {
 
 // Boot only in a browser. Node tests import this file to check the dialog's words.
 if (typeof window !== "undefined") {
+  window.addEventListener("scoutahead:checked", (e) => AssistantMount.announce(e.detail.text));
   await AssistantMount.start();
 }
