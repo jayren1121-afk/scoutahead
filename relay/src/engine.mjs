@@ -1,5 +1,5 @@
 // ScoutAhead v2 engine: speed tiers, shared cache, existing-report look-ups, deep scan, AI judge.
-import { normaliseUrl, domainFacts, safeBrowsing, trancoRank, domainAge, probe, pageText, verdictFrom, popularityText,
+import { isEstablished, normaliseUrl, domainFacts, safeBrowsing, trancoRank, domainAge, probe, pageText, verdictFrom, popularityText,
   virusTotalLookup, urlscanSearch, urlscanSubmit, summarizeUrl, httpPlain } from "./scout.mjs";
 import { collectScripts, codeSignals, brandCues } from "./signals.mjs";
 import { callJudge, evidenceFloor, applyFloor, resolveProvider } from "./judge.mjs";
@@ -85,7 +85,7 @@ export class Engine {
     const n = normaliseUrl(input);
     if (n.error) return { ok: false, reason: n.error };
     const url = n.url;
-    const key = "res:" + url.href;
+    const key = "res3:" + url.href;
     const t0 = Date.now();
     this.stats.checks++;
     if (mode === "prefetch") this.stats.prefetch++;
@@ -99,10 +99,17 @@ export class Engine {
       } else { const h = withSbFlag(hit); return { ...h, ...(h.verdict === "danger" && h.status === "final" ? { headline: HEAD.danger } : {}), cached: true, fastMs: Date.now() - t0 }; }
     }
     const df = domainFacts(url.hostname);
-    const [sb, dom] = await Promise.all([
+    const [sb, dom0] = await Promise.all([
       Promise.race([safeBrowsing(url.href, this.cfg), sleep(900).then(() => ({ name: "Google Safe Browsing", kind: "real", status: "unavailable", note: "slow" }))]),
       this.domainInfo(df),
     ]);
+    let dom = dom0;
+    // A look-alike match is only trusted once we know the site is not a popular, long-standing one.
+    if (df.look && dom.partial) { const full = await Promise.race([dom.later, sleep(2500).then(() => null)]); if (full) dom = full; }
+    if (df.look) {
+      if (isEstablished(dom.rank, dom.age)) df.look = null;
+      else if (dom.rank.status === "pending" || dom.rank.status === "unavailable") { df.pendingLook = df.look; df.look = null; }
+    }
     const base = this.base(url, df, sb, dom);
     const pr = { status: "skipped", hops: [] };
     const rules = verdictFrom({ url, sb, vt: { status: "skipped" }, us: { status: "skipped" }, age: dom.age, rank: dom.rank, radar: { status: "no-key" }, look: df.look, pr, restricted: df.restricted, freeHost: df.freeHost, riskyTld: df.riskyTld });
@@ -174,7 +181,7 @@ export class Engine {
     if (this.jobs.has(url.href)) return;
     const p = this.deep(url, df, sb, dom, base).catch(async (e) => {
       const r = { ...base, status: "final", tier: "deep", verdict: "caution", headline: HEAD.caution, reasons: ["The deep scan could not finish (" + String(e.message || e).slice(0, 80) + "). Treat this site with care."], judge: { mode: "rules", label: "Scan error" } };
-      await this.cache.set("res:" + url.href, r, TTL.scanning);
+      await this.cache.set("res3:" + url.href, r, TTL.scanning);
     }).finally(() => this.jobs.delete(url.href));
     this.jobs.set(url.href, p);
     if (ctx.waitUntil) ctx.waitUntil(p);
@@ -184,6 +191,9 @@ export class Engine {
     const t0 = Date.now();
     this.stats.deepScans++;
     if (dom.partial) dom = (await Promise.race([dom.later, sleep(6000).then(() => null)])) || dom;
+    if (df.pendingLook) { df.look = df.pendingLook; df.pendingLook = null; }
+    const established = isEstablished(dom.rank, dom.age) && !df.freeHost;
+    if (established) df.look = null;
     const pre = await this.cache.get("pre:" + url.href);
     const [vt, us0, pr] = await Promise.all([
       pre?.vt && pre.vt.status !== "rate-limited" ? pre.vt : this.vtLookup(url.href, "hover"),
@@ -207,7 +217,7 @@ export class Engine {
       popularity: dom.rank.status === "ok" ? { trancoRank: dom.rank.rank } : { status: dom.rank.status },
       visit: { status: pr.status, httpStatus: pr.httpStatus ?? null, https: finalUrl.startsWith("https:"), redirects: (pr.hops || []).map((h) => h.to), download: !!pr.download, contentType: pr.contentType || null, metaRefresh: pr.metaRefresh || null, error: pr.error || null },
       forms: { passwordBox: !!page?.passwordField, cardFields: !!page?.cardField },
-      code, lookalike: df.look, brandImpersonation: brand,
+      code, lookalike: df.look, brandImpersonation: brand, established,
       rules: { verdict: rules.level, reasons: rules.reasons },
       page: page ? { title: page.title, description: page.description, language: page.lang } : null,
     };
@@ -243,7 +253,7 @@ export class Engine {
     if (sb?.status === "ok" && sb.matches?.length) result.safeBrowsing = { listed: true, threats: sb.matches, kind: sb.kind };
     result.lists = listsInfo(sb, vt);
     result.page = { read: !!(page || pr.html), visited: pr.status, passwordBox: !!page?.passwordField, cardFields: !!page?.cardField };
-    await this.cache.set("res:" + url.href, result, popUnknown(result) ? 60 : TTL[verdict]);
+    await this.cache.set("res3:" + url.href, result, popUnknown(result) ? 60 : TTL[verdict]);
     this.remember(result);
     return result;
   }
@@ -251,7 +261,7 @@ export class Engine {
   async result(input) {
     const n = normaliseUrl(input);
     if (n.error) return { ok: false, reason: n.error };
-    const r = withSbFlag(await this.cache.get("res:" + n.url.href)) || { ok: false, status: "none", reason: "Not checked yet." };
+    const r = withSbFlag(await this.cache.get("res3:" + n.url.href)) || { ok: false, status: "none", reason: "Not checked yet." };
     // Older cached danger results may carry the old certain headline.
     return r.verdict === "danger" && r.status === "final" ? { ...r, headline: HEAD.danger } : r;
   }

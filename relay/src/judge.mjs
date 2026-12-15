@@ -28,6 +28,10 @@ const SYSTEM = [
   "Weigh the evidence: blocklist hits, scanner detections and sandbox verdicts are strong; brand impersonation, password",
   "forms that post elsewhere, disguised code, miners and forced downloads are strong; young domains, no ranking, free",
   "hosting and redirects are moderate; age, popularity, HTTPS and restricted endings (.gov) are reassuring but not proof.",
+  "A popular, long-standing site (EVIDENCE.established is true) is normally safe: one or two scanner flags, a refused visit or a",
+  "lone redirect are not enough to call it caution or danger. A site is NOT suspicious only because it is young, small, unranked or",
+  "blocks automated visits; use caution only for something concrete (disguised code, odd forms, forced downloads, impersonation), and",
+  "say safe when nothing concrete is wrong, mentioning the new or small site as a neutral note at most.",
   "Missing sources (status skipped/no-key) are not evidence either way. Do not invent facts.",
   "Write everything in plain English, even when the page is in another language; translate or describe, never quote non-English text.",
   "Reply with JSON only, matching the schema: verdict safe|caution|danger, confidence, a plain-English headline (max 10",
@@ -86,10 +90,10 @@ export function validateVerdict(raw) {
 export function evidenceFloor(e) {
   const why = [];
   if (e.blocklist?.matches?.length) why.push("blocklist");
-  if ((e.virustotal?.malicious || 0) >= 3) why.push("virustotal");
+  if ((e.virustotal?.malicious || 0) >= (e.established ? 8 : 3)) why.push("virustotal");
   if (e.urlscan?.malicious) why.push("urlscan");
-  if (e.lookalike) why.push("lookalike");
-  if (e.brandImpersonation) why.push("brand_impersonation");
+  if (e.lookalike && !e.established) why.push("lookalike");
+  if (e.brandImpersonation && !e.established) why.push("brand_impersonation");
   if (e.code?.miner || e.code?.passwordPostsElsewhere) why.push("scripts");
   if (e.visit?.download || e.code?.autoDownload) why.push("download");
   return why.length ? { level: "danger", why } : e.rules?.verdict === "danger" ? { level: "caution", why: ["rules"] } : { level: "safe", why: [] };
@@ -104,14 +108,15 @@ export async function callJudge(evidence, pageText, cfg) {
   try {
     const headers = { "Content-Type": "application/json", Authorization: "Bearer " + prov.key };
     if (prov.name === "openrouter") { headers["HTTP-Referer"] = "https://linkscout.local"; headers["X-Title"] = "ScoutAhead"; }
-    let r = await fetch(prov.base.replace(/\/$/, "") + "/chat/completions", { method: "POST", signal: ctl.signal, headers,
-      body: JSON.stringify({ model: prov.model, temperature: 0, messages: buildPrompt(evidence, pageText),
+    const models = [prov.model, ...(prov.name === "gemini" ? ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"] : [])].filter((m, i, a) => a.indexOf(m) === i);
+    const post = (model) => fetch(prov.base.replace(/\/$/, "") + "/chat/completions", { method: "POST", signal: ctl.signal, headers,
+      body: JSON.stringify({ model, temperature: 0, messages: buildPrompt(evidence, pageText),
         response_format: { type: "json_schema", json_schema: { name: "linkscout_verdict", strict: true, schema: VERDICT_SCHEMA } } }) });
-    for (let attempt = 0; attempt < 2 && r.status === 429; attempt++) {
-      await new Promise((ok) => setTimeout(ok, 900 * (attempt + 1)));
-      r = await fetch(prov.base.replace(/\/$/, "") + "/chat/completions", { method: "POST", signal: ctl.signal, headers,
-        body: JSON.stringify({ model: prov.model, temperature: 0, messages: buildPrompt(evidence, pageText),
-          response_format: { type: "json_schema", json_schema: { name: "linkscout_verdict", strict: true, schema: VERDICT_SCHEMA } } }) });
+    let r = null;
+    for (const model of models) {
+      r = await post(model);
+      for (let attempt = 0; attempt < 1 && r.status === 429; attempt++) { await new Promise((ok) => setTimeout(ok, 900)); r = await post(model); }
+      if (r.ok || ![404, 429, 500, 502, 503, 504].includes(r.status)) { prov.model = model; break; }
     }
     const json = await r.json().catch(() => null);
     if (!r.ok) return { ok: false, reason: "provider answered " + r.status, provider: prov };

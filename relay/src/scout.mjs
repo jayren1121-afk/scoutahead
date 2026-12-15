@@ -27,6 +27,15 @@ const BRANDS = {
   ctbcbank:["ctbcbank.com"], fubon:["fubon.com"], taishinbank:["taishinbank.com.tw"], post:["post.gov.tw"], dhl:["dhl.com"], fedex:["fedex.com"],
   ups:["ups.com"], chase:["chase.com"], wellsfargo:["wellsfargo.com"], bankofamerica:["bankofamerica.com"], outlook:["outlook.com"], dropbox:["dropbox.com"],
 };
+// Other domains the real brands run themselves (never a look-alike).
+const BRAND_EXTRA = ["amazonaws.com","amazon.com.tw","amazon.co.uk","amazon.de","googleapis.com","googleusercontent.com","gstatic.com","ggpht.com","googlevideo.com","youtu.be","youtube-nocookie.com","goog","withgoogle.com",
+  "githubusercontent.com","githubassets.com","github.io","github.dev","githubapp.com","microsoftonline.com","microsoft365.com","office365.com","windows.net","azure.com","msn.com","bing.com","skype.com","sharepoint.com",
+  "paypal.me","paypalobjects.com","fbcdn.net","fb.com","fb.me","facebook.net","instagr.am","cdninstagram.com","whatsapp.net","wa.me","line-scdn.net","line.biz","line.naver.jp","nflxext.com","netflix.net","nflximg.net",
+  "steamstatic.com","steampowered.com","dropboxusercontent.com","dropbox.tech","apple.news","apple.com.cn","mzstatic.com","icloud.com.cn","shopee.sg","shopee.com.my","shopee.co.id","shopee.vn","shopee.co.th","shopee.ph","shopeemobile.com",
+  "chase.com","jpmorganchase.com","fubon.com.tw","fubonlife.com.tw","taipeifubon.com.tw","fedex.com.tw","ups.com.tw","dhl.com.tw","binance.us","coinbase.com","outlook.com","outlook.office.com","live.com","hotmail.com","momo.com.tw","momoshop.com.tw","post.gov.tw","post.gov"];
+// Everyday words: a brand like this inside a bigger word (devpost, purchase, pineapple) says nothing.
+// They are only judged as a whole word between dashes or dots, or when look-alike characters are swapped in.
+const COMMON_WORD_BRANDS = new Set(["post","chase","apple","steam","momo","line","ups","fubon"]);
 const HOMOGLYPH = [["0","o"],["1","l"],["3","e"],["4","a"],["5","s"],["7","t"],["8","b"],["rn","m"],["vv","w"],["cl","d"],["!","i"],["|","l"]];
 const EXEC_EXT = /\.(exe|msi|scr|bat|cmd|ps1|vbs|js|jar|apk|dmg|pkg|iso|img|hta|lnk|dll|com)(\?|#|$)/i;
 const DOWNLOAD_TYPES = /^(application\/(octet-stream|x-msdownload|x-msdos-program|vnd\.android\.package-archive|x-apple-diskimage|java-archive|x-sh|x-executable|zip|x-rar|x-7z))/i;
@@ -73,8 +82,8 @@ function editDistance(a, b) {
 export function lookalike(host) {
   const h = host.toLowerCase();
   const domain = registrableDomain(h);
-  const owned = Object.values(BRANDS).flat();
-  if (owned.some((d) => domain === d)) return null;
+  const owned = [...Object.values(BRANDS).flat(), ...BRAND_EXTRA];
+  if (owned.some((d) => domain === d || domain.endsWith("." + d))) return null;
   const label = domain.split(".")[0];
   let folded = label;
   for (const [from, to] of HOMOGLYPH) folded = folded.split(from).join(to);
@@ -88,8 +97,8 @@ export function lookalike(host) {
       return { brand, real: domains[0], how: "uses look-alike international letters (punycode)" };
     }
     if ((folded === brand || foldedLabel.includes(brand)) && !label.split("-").includes(brand) && folded !== label) return { brand, real: domains[0], how: "swaps letters for look-alike characters (" + label + " → " + brand + ")" };
-    if (label !== brand && label.length >= 5 && editDistance(label, brand) === 1) return { brand, real: domains[0], how: "is one letter away from " + brand };
-    if (tokens.includes(brand) || (label.includes(brand) && label !== brand)) return { brand, real: domains[0], how: "puts the name \"" + brand + "\" in a domain " + brand + " does not own" };
+    if (label !== brand && label.length >= 5 && !COMMON_WORD_BRANDS.has(brand) && editDistance(label, brand) === 1) return { brand, real: domains[0], how: "is one letter away from " + brand };
+    if (tokens.includes(brand) || (!COMMON_WORD_BRANDS.has(brand) && label.includes(brand) && label !== brand)) return { brand, real: domains[0], how: "puts the name \"" + brand + "\" in a domain " + brand + " does not own" };
   }
   return null;
 }
@@ -294,26 +303,47 @@ export function pageText(html) {
 }
 
 /** Score the facts into a plain verdict with reasons. */
+/** A long-standing, popular site: a top-100k site, or a top-1M site that is at least two years old. */
+export function isEstablished(rank, age) {
+  if (!rank || rank.status !== "ok") return false;
+  if (rank.rank <= 100000) return true;
+  return rank.rank <= 1000000 && age?.status === "ok" && age.days >= 730;
+}
+
 export function verdictFrom(f) {
-  const danger = [], caution = [], good = [];
-  const { url, sb, vt, age, rank, radar, look, pr, restricted, freeHost, riskyTld } = f;
+  const danger = [], caution = [], good = [], notes = [];
+  const { url, sb, vt, age, rank, radar, pr, restricted, freeHost, riskyTld } = f;
+  const established = isEstablished(rank, age) && !freeHost;
+  const look = established ? null : f.look;
   const us = f.us || { status: "skipped" }, code = f.code || {}, brand = f.brand || null;
-  if (brand) danger.push("It looks like a " + brand.brand + " login page, but this domain does not belong to " + brand.brand + " (the real site is " + brand.real + ").");
+  if (brand && !established) danger.push("It looks like a " + brand.brand + " login page, but this domain does not belong to " + brand.brand + " (the real site is " + brand.real + ").");
   if (code.miner) danger.push("The page's code contains a cryptocurrency miner.");
   if (code.passwordPostsElsewhere) danger.push("Its login form sends your password to another site (" + code.passwordPostsElsewhere + ").");
   if ((us.downloads || []).length) danger.push("In the sandbox, the page downloaded a file (" + us.downloads[0] + ").");
   if (code.obfuscated) caution.push("The page's code is heavily disguised (" + code.obfuscation.slice(0, 2).join(", ") + ").");
   if (code.jsRedirectTo) caution.push("Its code sends visitors on to " + code.jsRedirectTo + ".");
   if (sb.status === "ok" && sb.matches.length) danger.push("Google Safe Browsing lists this link as " + sb.matches.map((m) => m.toLowerCase().replace(/_/g, " ")).join(", ") + (sb.kind === "demo" ? " (demo data)" : "") + ".");
-  if (vt.status === "ok" && vt.malicious > 0) danger.push(vt.malicious + " of " + vt.engines + " virus scanners flag it" + (vt.kind === "demo" ? " (demo data)" : "") + ".");
-  if (us.status === "ok" && (us.malicious || us.maliciousVerdicts > 0)) danger.push("The urlscan.io sandbox marked this site malicious" + (us.date ? " (scan of " + us.date + ")" : "") + (us.kind === "demo" ? " (demo data)" : "") + ".");
+  if (vt.status === "ok" && vt.malicious > 0) {
+    const msg = vt.malicious + " of " + vt.engines + " virus scanners flag it" + (vt.kind === "demo" ? " (demo data)" : "");
+    // One or two noisy engines are common on clean sites; a popular, long-standing site needs a clear majority of alarms.
+    if (vt.malicious >= (established ? 8 : 3) || vt.kind === "demo") danger.push(msg + ".");
+    else if (established) notes.push(msg + ". A lone flag on a popular, long-standing site is usually a false alarm.");
+    else caution.push(msg + ".");
+  }
+  if (us.status === "ok" && (us.malicious || us.maliciousVerdicts > 0)) {
+    const msg = "The urlscan.io sandbox marked this site malicious" + (us.date ? " (scan of " + us.date + ")" : "") + (us.kind === "demo" ? " (demo data)" : "") + ".";
+    if (established && us.kind !== "demo") caution.push(msg); else danger.push(msg);
+  }
   if (look) danger.push("Looks like a fake " + look.brand + " site: the address " + look.how + ". The real one is " + look.real + ".");
   if (pr.download) danger.push("Opening it starts a file download (" + (pr.contentType || "file") + ").");
   if (pr.autoDownloadScript || code.autoDownload) danger.push("The page tries to download a program automatically.");
   if (pr.certProblem) danger.push("Its security certificate is not valid.");
-  if (age.status === "ok" && age.days < 30) danger.push("The domain was registered only " + age.days + " day(s) ago.");
-  else if (age.status === "ok" && age.days < 180) caution.push("The domain is young: registered " + age.days + " days ago.");
-  else if (age.status === "not-found") danger.push("No registry has a record of this domain: it may be unregistered, just deleted or fake.");
+  const riskySetting = !!(pr.passwordField || pr.cardField || riskyTld || freeHost);
+  if (age.status === "ok" && age.days < 30) {
+    caution.push("The domain is brand new: registered " + age.days + " day(s) ago.");
+    if (riskySetting && !established) danger.push("A brand-new domain that asks for a password or card details, or uses a throwaway address.");
+  } else if (age.status === "ok" && age.days < 180) notes.push("New domain: registered " + age.days + " days ago. New sites are common and this alone is not a warning.");
+  else if (age.status === "not-found" && !established && !restricted) danger.push("No registry has a record of this domain: it may be unregistered, just deleted or fake.");
   else if (age.status === "ok") good.push("The domain has existed for " + Math.floor(age.days / 365) + " year(s) (since " + age.created + ").");
   if (url.protocol === "http:" && !(pr.finalUrl || "").startsWith("https:")) caution.push("The connection is not encrypted (no HTTPS).");
   else if ((pr.finalUrl || url.href).startsWith("https:") && pr.status === "ok") good.push("Encrypted connection with a valid certificate.");
@@ -321,21 +351,22 @@ export function verdictFrom(f) {
   if (url.username || url.href.includes("@")) caution.push("The address contains an @ sign, a common trick to hide the real site.");
   if (riskyTld) caution.push("It ends in ." + riskyTld + ", an ending often used by throwaway sites.");
   if (freeHost) caution.push("It is hosted on a free service (" + freeHost + ") where anyone can publish a page.");
-  if (pr.passwordField && (rank.status !== "ok" || freeHost)) caution.push("The page asks for a password but the site is not well known.");
-  if (pr.cardField && rank.status !== "ok") caution.push("The page asks for card details but the site is not well known.");
+  if (pr.passwordField && (rank.status !== "ok" || freeHost) && !established) caution.push("The page asks for a password but the site is not well known.");
+  if (pr.cardField && rank.status !== "ok" && !established) caution.push("The page asks for card details but the site is not well known.");
   const hopsCross = (pr.hops || []).filter((h) => registrableDomain(new URL(h.to).hostname) !== registrableDomain(url.hostname));
-  if (hopsCross.length) caution.push("It redirects you to another site: " + new URL(hopsCross[hopsCross.length - 1].to).hostname + ".");
+  if (hopsCross.length) (established ? notes : caution).push("It redirects you to another site: " + new URL(hopsCross[hopsCross.length - 1].to).hostname + ".");
   if (pr.metaRefresh) caution.push("The page forwards itself to " + new URL(pr.metaRefresh).hostname + ".");
-  if (pr.status === "ok" && pr.httpStatus >= 400) caution.push("The page answered our visit with error " + pr.httpStatus + " (it may block automated visits, or the page is gone).");
-  if (pr.status === "failed" && !pr.certProblem) caution.push("We could not open the page: " + pr.error + ".");
+  // Many normal sites turn away automated visits, so a refused visit is only a note.
+  if (pr.status === "ok" && pr.httpStatus >= 400) notes.push("The page answered our visit with error " + pr.httpStatus + " (many sites block automated visits, or the page is gone).");
+  if (pr.status === "failed" && !pr.certProblem) notes.push("We could not open the page: " + pr.error + ".");
   if (restricted) good.push("It uses ." + restricted + ", an ending only verified organisations can register.");
   if (rank.status === "ok") good.push("Popular: ranked #" + rank.rank.toLocaleString("en-US") + " worldwide on the Tranco list.");
-  else if (rank.status === "unranked" && !(radar.status === "ok")) caution.push("Too small to appear in top-site rankings (no traffic data). Be careful with unknown sites.");
+  else if (rank.status === "unranked" && !(radar.status === "ok")) notes.push("Not in the top-site rankings (small or private site). That is normal and not a warning by itself.");
   if (sb.status === "ok" && !sb.matches.length && sb.kind === "real") good.push("Not on Google's list of dangerous sites.");
   if (vt.status === "ok" && vt.malicious === 0 && vt.kind === "real") good.push("0 of " + vt.engines + " virus scanners flag it.");
-  const level = danger.length ? "danger" : caution.length >= 2 || (caution.length && rank.status !== "ok") ? "caution" : "safe";
+  const level = danger.length ? "danger" : caution.length ? "caution" : "safe";
   const headline = { danger: "Suspected dangerous link — don't open", caution: "Be careful with this link", safe: "This link looks safe" }[level];
-  return { level, headline, reasons: [...danger, ...caution, ...good].slice(0, 7), danger, caution, good };
+  return { level, headline, reasons: [...danger, ...caution, ...notes, ...good].slice(0, 7), danger, caution, notes, good, established };
 }
 
 function popularityText(rank, radar) {

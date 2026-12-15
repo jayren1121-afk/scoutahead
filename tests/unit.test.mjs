@@ -132,3 +132,42 @@ test("code and brand signals", () => {
   assert.equal(b.brand, "paypal");
   assert.equal(brandCues({ title: "PayPal: Log in", description: "", text: "", passwordField: true }, html, "www.paypal.com"), null);
 });
+
+
+test("false positives: everyday words inside real domains are not look-alikes", () => {
+  for (const h of ["devpost.com", "www.devpost.com", "purchase.com", "pineapple.com", "steamed.com", "amazonaws.com", "s3.amazonaws.com", "googleapis.com", "githubusercontent.com", "foo.github.io", "youtu.be", "momo.com.tw", "post.gov.tw", "jaytaimark.com"]) assert.equal(lookalike(h), null, h);
+  for (const h of ["post-tw-login.com", "paypalsecure.com", "paypa1-login.com", "g00gle.com", "apple-support-id.com", "cathaybk-tw.com"]) assert.ok(lookalike(h), h);
+});
+
+test("verdicts: an established popular site is not danger because of a look-alike or one noisy scanner", () => {
+  const base = { sb: { status: "ok", kind: "real", matches: [] }, us: { status: "skipped" }, radar: { status: "no-key" }, restricted: null, freeHost: null, riskyTld: null, pr: { status: "ok", httpStatus: 200, finalUrl: "https://devpost.com/", hops: [] } };
+  const est = { url: new URL("https://devpost.com/"), age: { status: "ok", days: 7000, created: "2008-01-01" }, rank: { status: "ok", rank: 13000 } };
+  const v1 = verdictFrom({ ...base, ...est, vt: { status: "ok", kind: "real", malicious: 1, engines: 70 }, look: { brand: "post", real: "post.gov.tw", how: "x" } });
+  assert.equal(v1.level, "safe");
+  const v2 = verdictFrom({ ...base, ...est, vt: { status: "ok", kind: "real", malicious: 12, engines: 70 }, look: null });
+  assert.equal(v2.level, "danger");
+  const v3 = verdictFrom({ ...base, ...est, sb: { status: "ok", kind: "real", matches: ["MALWARE"] }, vt: { status: "skipped" }, look: null });
+  assert.equal(v3.level, "danger");
+});
+
+test("verdicts: a young or small site alone is a neutral note, real bad signs still count", () => {
+  const base = { sb: { status: "ok", kind: "real", matches: [] }, vt: { status: "ok", kind: "real", malicious: 0, engines: 70 }, us: { status: "skipped" }, radar: { status: "no-key" }, look: null, restricted: null, freeHost: null, riskyTld: null, pr: { status: "ok", httpStatus: 200, finalUrl: "https://www.jaytaimark.com/", hops: [] }, url: new URL("https://www.jaytaimark.com/"), rank: { status: "unranked" } };
+  const young = verdictFrom({ ...base, age: { status: "ok", days: 70, created: "2026-10-05" } });
+  assert.equal(young.level, "safe");
+  assert.ok(young.reasons.some((r) => /New domain/.test(r)));
+  const phishy = verdictFrom({ ...base, age: { status: "ok", days: 10, created: "2026-12-01" }, pr: { ...base.pr, passwordField: true } });
+  assert.equal(phishy.level, "danger");
+  assert.equal(verdictFrom({ ...base, age: { status: "ok", days: 10, created: "2026-12-01" } }).level, "caution");
+  assert.equal(verdictFrom({ ...base, age: { status: "ok", days: 400, created: "2025-11-01" }, vt: { status: "ok", kind: "real", malicious: 3, engines: 70 } }).level, "danger");
+});
+
+test("evidence floor: look-alike and a few scanner flags do not floor an established site", () => {
+  assert.equal(evidenceFloor({ established: true, lookalike: { brand: "x" }, virustotal: { malicious: 2 } }).level, "safe");
+  assert.equal(evidenceFloor({ established: false, lookalike: { brand: "x" } }).level, "danger");
+  assert.equal(evidenceFloor({ established: true, virustotal: { malicious: 9 } }).level, "danger");
+});
+
+test("verdicts: a government root domain with no registry record is not flagged", () => {
+  const v = verdictFrom({ sb: { status: "ok", kind: "real", matches: [] }, vt: { status: "skipped" }, us: { status: "skipped" }, radar: { status: "no-key" }, look: null, restricted: "gov.tw", freeHost: null, riskyTld: null, pr: { status: "skipped", hops: [] }, url: new URL("https://www.gov.tw/"), age: { status: "not-found" }, rank: { status: "unranked" } });
+  assert.notEqual(v.level, "danger");
+});
