@@ -53,7 +53,13 @@ function summaryCfg(cfg) {
 async function summary(url, cfg, eng) {
   const r = await eng.result(url);
   if (r.status === "final" && r.summary?.summary) return { ok: true, url: r.url, summary: r.summary.summary, method: r.summary.method, note: r.summary.note, title: r.title };
-  return summarizeUrl(url, summaryCfg(cfg), pageCache);
+  // AI summaries are shared through the cache, so one visitor's wait saves everyone else's (and the AI quota).
+  const n = normaliseUrl(url);
+  const key = n.url ? "sum3:" + n.url.href : null;
+  if (key) { const hit = await eng.cache.get(key); if (hit && hit.summary) return { ...hit, cached: true }; }
+  const out = await summarizeUrl(url, summaryCfg(cfg), pageCache);
+  if (key && out && out.ok && out.method === "ai" && out.summary) await eng.cache.set(key, out, 12 * 3600);
+  return out;
 }
 
 export async function runTool(name, args, cfg, ctx = {}) {

@@ -280,3 +280,7 @@ body > dialog button { margin-right: 8px; }
   .assistant-panel.open { transform:none; }
   .assistant-panel #agent-app.ns-composed-app [data-ns-slot="chat"] { height: calc(88vh - 200px); }
 }
+
+/* Visitors never see developer or runtime status text in the assistant panel. */
+.assistant-panel .ns-llmbadge, .assistant-panel .ns-devtoggle, .assistant-panel .ns-action-status, .assistant-panel #assistant-status { display:none !important; }
+.try-row { margin:14px 0 0; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }

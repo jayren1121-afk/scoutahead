@@ -3,6 +3,7 @@
 // the KV namespace bound as LINKSCOUT_KV; deep scans continue after the response with ctx.waitUntil.
 import { handle } from "./src/handler.mjs";
 import { handleLlm } from "./src/llm-proxy.mjs";
+import { DEMO_LINKS } from "./src/demo-links.mjs";
 
 const RELAY_PATHS = [/^\/api\//, /^\/mcp(\/|$)/, /^\/health$/];
 
@@ -26,5 +27,19 @@ export default {
     }
     const cfg = { ...env, mock: env.MOCK === "1" };
     return handle(request, cfg, { waitUntil: (p) => ctx.waitUntil(p) });
+  },
+  // Cron: keep the public test page (/demo/) warm, so its links answer at once and the summaries are ready.
+  // Cache hits cost nothing. Dangerous links are never opened for a summary.
+  async scheduled(_event, env, ctx) {
+    const cfg = { ...env, mock: env.MOCK === "1" };
+    const call = (path, link) => handle(new Request("https://warm.invalid" + path + "?url=" + encodeURIComponent(link)), cfg, { waitUntil: (p) => ctx.waitUntil(p) });
+    ctx.waitUntil((async () => {
+      for (const link of DEMO_LINKS) {
+        try {
+          const res = await (await call("/api/check-final", link)).json();
+          if (res.verdict !== "danger") await call("/api/summary", link);
+        } catch {}
+      }
+    })());
   },
 };

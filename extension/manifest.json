@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ScoutAhead — AI scouts links before you click",
   "short_name": "ScoutAhead",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Rest your mouse on any link for one second to see if it is safe, how popular it is and what the page says — before you click.",
   "permissions": [
     "storage"

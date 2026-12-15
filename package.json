@@ -13,7 +13,9 @@
     "build": "cd site && node ${AGENTIC_WEB:-/tmp/agentic-web}/skills/agentify-website/scripts/build_network.mjs link_scout.hocon --manifest agent-manifest.json",
     "check": "cd site && node ${AGENTIC_WEB:-/tmp/agentic-web}/skills/agentify-website/scripts/build_network.mjs link_scout.hocon --manifest agent-manifest.json --check",
     "test": "node --test tests/unit.test.mjs tests/llm-proxy.test.mjs tests/linking/linking.test.mjs",
-    "e2e": "node tests/e2e/screens.mjs"
+    "e2e": "node tests/e2e/screens.mjs",
+    "build:ext": "python3 scripts/build-extension.py",
+    "e2e:hover": "node tests/e2e/hover-robust.mjs"
   },
   "author": "",
   "license": "ISC",

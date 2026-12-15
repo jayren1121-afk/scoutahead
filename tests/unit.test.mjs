@@ -171,3 +171,12 @@ test("verdicts: a government root domain with no registry record is not flagged"
   const v = verdictFrom({ sb: { status: "ok", kind: "real", matches: [] }, vt: { status: "skipped" }, us: { status: "skipped" }, radar: { status: "no-key" }, look: null, restricted: "gov.tw", freeHost: null, riskyTld: null, pr: { status: "skipped", hops: [] }, url: new URL("https://www.gov.tw/"), age: { status: "not-found" }, rank: { status: "unranked" } });
   assert.notEqual(v.level, "danger");
 });
+
+test("demo page: every hoverable link is in the warm-up list", async () => {
+  const { DEMO_LINKS } = await import("../relay/src/demo-links.mjs");
+  const html = fs.readFileSync(new URL("../site/demo/index.html", import.meta.url), "utf8");
+  const hrefs = [...html.matchAll(/<a href=\"(https?:[^\"]+)\"/g)].map((m) => m[1]);
+  assert.ok(hrefs.length >= 8);
+  for (const h of hrefs) assert.ok(DEMO_LINKS.includes(h), h);
+  assert.equal(lookalike("paypa1-login.com") !== null && lookalike("g00gle.com") !== null, true);
+});

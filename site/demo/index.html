@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>ScoutAhead test page: hover these links</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    :root{--ink:#10202b;--muted:#5a6b75;--teal:#0f5f5c;--line:#d6e0e0;--safe:#16794a;--caution:#9a6300;--danger:#b3261e}
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f4f7f7}
+    .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+    header.bar{background:#0b2b2a;color:#fff}
+    header.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+    header.bar a{color:#cfe7e5;text-decoration:none;font-size:15px}
+    header.bar .brand{color:#fff;font-weight:700;font-size:19px}
+    .label{display:inline-block;background:#fff4df;color:#7a4b00;border:1px solid #e8c779;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;letter-spacing:.03em}
+    h1{font-size:30px;line-height:1.2;margin:18px 0 6px}
+    .intro{color:var(--muted);margin:0 0 14px}
+    .steps{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:0 0 22px}
+    .steps ol{margin:6px 0 4px;padding-left:20px}
+    h2{font-size:20px;margin:26px 0 8px}
+    .mail,.article{background:#fff;border:1px solid var(--line);border-radius:12px}
+    .mail{list-style:none;margin:0;padding:0}
+    .msg{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+    .msg:first-child{border-top:0}
+    .who{font-weight:700;color:#33444d;font-size:14px}.subj{font-weight:700}.snip{color:#33444d;margin-top:2px}.when{color:var(--muted);font-size:13px;text-align:right}
+    .article{padding:6px 20px 14px}
+    .note{color:var(--muted);font-size:14px}
+    details.key{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:26px 0 8px}
+    details.key summary{cursor:pointer;font-weight:700;color:var(--teal)}
+    table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}
+    th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+    td.url{word-break:break-all;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+    .v{font-weight:700;border-radius:6px;padding:1px 8px;white-space:nowrap}.v.safe{background:#e2f4ea;color:var(--safe)}.v.caution{background:#fff4df;color:var(--caution)}.v.danger{background:#fbe9e7;color:var(--danger)}
+    footer{margin:26px 0 40px;color:var(--muted);font-size:14px}
+    @media(max-width:640px){.msg{grid-template-columns:1fr}.when{text-align:left}}
+  </style>
+</head>
+<body>
+  <header class="bar"><div class="wrap"><a class="brand" href="../">🔭 ScoutAhead</a><a href="../#install">Install the extension</a></div></header>
+  <main class="wrap">
+    <p style="margin:18px 0 0"><span class="label">TEST PAGE</span></p>
+    <h1>Try it: hover these links</h1>
+    <p class="intro">This is a practice page. The messages below are made up, and the risky links go to real look-alike and test addresses. Look, but do not type anything into them.</p>
+    <div class="steps">
+      <b>How to try</b>
+      <ol>
+        <li><a href="../#install">Install the ScoutAhead hover card</a> (about 2 minutes), then reload this page.</li>
+        <li>Rest your mouse on a link below for one second. Do not click.</li>
+        <li>A card tells you if the link looks safe, how old and popular the site is, and what is on the page.</li>
+      </ol>
+      <span class="note">No extension yet? Paste an address into the box on the <a href="../">home page</a> to check it there.</span>
+    </div>
+
+    <h2>Inbox (sample messages)</h2>
+    <ul class="mail">
+      <li class="msg">
+        <div class="who">Payments team (sample)</div>
+        <div class="body"><div class="subj">Action needed: confirm your payment details</div><div class="snip">We could not charge your card. Please sign in here to fix it: <a href="http://paypa1-login.com/">Verify my payment account</a></div></div>
+        <div class="when">09:14</div>
+      </li>
+      <li class="msg">
+        <div class="who">Account desk (sample)</div>
+        <div class="body"><div class="subj">Unusual sign-in to your search account</div><div class="snip">Someone tried to sign in from a new device. Review it here: <a href="http://g00gle.com/">Review sign-in activity</a></div></div>
+        <div class="when">08:52</div>
+      </li>
+      <li class="msg">
+        <div class="who">IT helpdesk (sample)</div>
+        <div class="body"><div class="subj">Security notice: confirm your password today</div><div class="snip">Your mailbox will be locked unless you confirm now: <a href="https://testsafebrowsing.appspot.com/s/phishing.html">Confirm my password</a></div></div>
+        <div class="when">Yesterday</div>
+      </li>
+      <li class="msg">
+        <div class="who">File share (sample)</div>
+        <div class="body"><div class="subj">Invoice_2026.pdf was shared with you</div><div class="snip">Open the shared invoice to download it: <a href="https://testsafebrowsing.appspot.com/s/malware.html">Download invoice</a></div></div>
+        <div class="when">Yesterday</div>
+      </li>
+      <li class="msg">
+        <div class="who">New contact (sample)</div>
+        <div class="body"><div class="subj">Your account needs verification</div><div class="snip">Finish verifying your account on our new portal: <a href="https://account-verify.jayren1121.workers.dev/">Verify my account</a></div></div>
+        <div class="when">Mon</div>
+      </li>
+    </ul>
+
+    <h2>Weekend reading (sample article)</h2>
+    <div class="article">
+      <p>If you are planning a hike, check the forecast from the <a href="https://www.cwa.gov.tw/">Central Weather Administration</a> before you leave, and look up the trail history on <a href="https://www.wikipedia.org/">Wikipedia</a>. For a quick map of the area, <a href="https://www.google.com/">a web search</a> usually finds the park's own page first.</p>
+      <p class="note">These three links are ordinary, well-known sites. They should look safe.</p>
+    </div>
+
+    <details class="key">
+      <summary>Answer key: what each link should show</summary>
+      <table>
+        <tr><th>Link</th><th>Expected</th><th>Why</th></tr>
+        <tr><td class="url">https://www.google.com/</td><td><span class="v safe">Looks safe</span></td><td>A very old, very popular site that is not on any danger list.</td></tr>
+        <tr><td class="url">https://www.wikipedia.org/</td><td><span class="v safe">Looks safe</span></td><td>Popular for 25 years, clean on Google's list.</td></tr>
+        <tr><td class="url">https://www.cwa.gov.tw/</td><td><span class="v safe">Looks safe</span></td><td>A .gov.tw address: only verified government bodies can register it.</td></tr>
+        <tr><td class="url">http://paypa1-login.com/</td><td><span class="v danger">Likely dangerous</span></td><td>Swaps the letter l for the number 1 to copy a payment brand.</td></tr>
+        <tr><td class="url">http://g00gle.com/</td><td><span class="v danger">Likely dangerous</span></td><td>Zeros instead of the letter o: a look-alike of a famous search site.</td></tr>
+        <tr><td class="url">https://testsafebrowsing.appspot.com/s/phishing.html</td><td><span class="v danger">Likely dangerous</span></td><td>Google's official test page for a phishing (fake login) warning.</td></tr>
+        <tr><td class="url">https://testsafebrowsing.appspot.com/s/malware.html</td><td><span class="v danger">Likely dangerous</span></td><td>Google's official test page for a malware warning.</td></tr>
+        <tr><td class="url">https://account-verify.jayren1121.workers.dev/</td><td><span class="v caution">Be careful</span></td><td>A throwaway free-hosting address with no history: nobody can vouch for it.</td></tr>
+      </table>
+    </details>
+    <footer>ScoutAhead test page. Nothing here is a real message, and no brand is involved. The links only show what the hover card does.</footer>
+  </main>
+</body>
+</html>

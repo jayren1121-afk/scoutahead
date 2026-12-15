@@ -170,7 +170,10 @@ function footerText(r) {
     } catch { ok(); }
   });
 
-  let anchor = null, restTimer = 0, showTimer = 0, startX = 0, startY = 0, hideTimer = 0, shownFor = null;
+  // No element is remembered between events: whenever the pointer comes to rest (or a scroll ends under it),
+  // we ask the page which link is under the pointer RIGHT NOW. That cannot go stale when a card is hidden,
+  // the page re-renders, big card-style links hold nested elements, or the pointer enters/leaves the card.
+  let restTimer = 0, showTimer = 0, hideTimer = 0, shownFor = null, px = -1, py = -1, restX = -1, restY = -1, onCard = false;
   const pending = new Map(); // url -> promise of the first answer
   const host = document.createElement("linkscout-card");
   host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; top: 0; left: 0; display: none;";
@@ -202,10 +205,12 @@ function footerText(r) {
   }
 
   function place(a) {
-    const r = a.getBoundingClientRect();
+    let r = a.getBoundingClientRect();
+    // A big card-style link: put the card next to the pointer, not at the far edge of the tile.
+    if (px >= 0 && (r.height > 90 || r.width > 600)) r = { left: px - 16, top: py - 8, bottom: py + 16 };
     host.style.display = "block";
     const w = 340 + 8, h = card.offsetHeight || 160;
-    host.style.left = Math.min(Math.max(8, r.left), innerWidth - w - 8) + "px";
+    host.style.left = Math.min(Math.max(8, r.left), Math.max(8, innerWidth - w - 8)) + "px";
     let top = r.bottom + 8;
     if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
     host.style.top = top + "px";
@@ -303,6 +308,24 @@ function footerText(r) {
     return pending.get(url);
   }
 
+  /** The element under a point, looking inside open shadow roots too. */
+  function deepAt(x, y) {
+    let e = document.elementFromPoint(x, y);
+    for (let i = 0; e && e.shadowRoot && i < 5; i++) { const inner = e.shadowRoot.elementFromPoint(x, y); if (!inner || inner === e) break; e = inner; }
+    return e;
+  }
+  /** The link under the pointer right now, or null. */
+  function linkUnder() {
+    if (px < 0) return null;
+    let n = deepAt(px, py);
+    if (!n || n === host) return null;
+    for (let i = 0; n && i < 60; i++) {
+      if (n.nodeType === 1 && n.matches && n.matches("a[href]") && scoutable(n)) return n;
+      n = n.parentNode || n.host || null;
+    }
+    return null;
+  }
+
   async function show(a) {
     const url = scoutable(a);
     if (!url) return;
@@ -313,6 +336,8 @@ function footerText(r) {
     await p;
     if (shownFor !== url) return;
     let report = first;
+    if (!report) { pending.delete(url); report = await begin(url); if (shownFor !== url) return; }
+    if (!report) report = { ok: false, reason: "No answer from ScoutAhead. Move off the link and back to try again." };
     render(url, report, null); place(a);
     const t0 = Date.now();
     while (report && report.ok !== false && report.status !== "final" && Date.now() - t0 < POLL_MAX_MS) {
@@ -327,43 +352,59 @@ function footerText(r) {
     render(url, report, summary); place(a);
   }
 
-  function hide() { host.style.display = "none"; delete host.dataset.state; shownFor = null; }
+  function hide() { host.style.display = "none"; delete host.dataset.state; shownFor = null; onCard = false; }
   function cancel() { clearTimeout(restTimer); clearTimeout(showTimer); restTimer = showTimer = 0; }
 
-  function arm(x, y) {
-    cancel(); startX = x; startY = y;
-    const a = anchor;
-    restTimer = setTimeout(() => { const u = scoutable(a); if (u) begin(u); }, REST_MS); // at rest: start the check
-    showTimer = setTimeout(() => { if (anchor === a) show(a); }, delayMs);              // rested 1 s: show the card
+  // Pointer at rest (or scroll ended): start the check early, then show the card after the rest delay.
+  function schedule() {
+    cancel(); restX = px; restY = py;
+    restTimer = setTimeout(() => { const a = linkUnder(); const u = a && scoutable(a); if (u) begin(u); }, REST_MS);
+    showTimer = setTimeout(settle, delayMs);
+  }
+  function settle() {
+    showTimer = 0;
+    if (!enabled || onCard) return;
+    const a = linkUnder(), u = a && scoutable(a);
+    if (!u) { if (shownFor) hideSoon(); return; }
+    if (shownFor === u && host.style.display === "block") return; // already showing this link
+    show(a);
+  }
+  // Hide only if, when the timer fires, the pointer is neither on a link we show nor on the card.
+  function hideSoon(ms = 350) {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      if (onCard || host.matches(":hover")) return;
+      const a = linkUnder(), u = a && scoutable(a);
+      if (u && u === shownFor) return;
+      hide();
+    }, ms);
   }
 
+  function track(e) {
+    if (!enabled || e.pointerType === "touch") return false;
+    if (e.composedPath().includes(host)) { onCard = true; clearTimeout(hideTimer); return false; }
+    onCard = false;
+    px = e.clientX; py = e.clientY;
+    return true;
+  }
   document.addEventListener("pointerover", (e) => {
-    if (!enabled) return;
-    if (e.composedPath().includes(host)) { clearTimeout(hideTimer); return; }
-    const a = e.target.closest && e.target.closest("a[href]");
-    if (!a || !scoutable(a)) return;
-    if (a !== anchor) { anchor = a; arm(e.clientX, e.clientY); }
+    if (!track(e)) return;
+    schedule();
   }, true);
-
   document.addEventListener("pointermove", (e) => {
-    if (!anchor || !showTimer) return;
-    if (Math.abs(e.clientX - startX) > MOVE_TOLERANCE || Math.abs(e.clientY - startY) > MOVE_TOLERANCE) arm(e.clientX, e.clientY);
+    if (!track(e)) return;
+    if (Math.abs(px - restX) > MOVE_TOLERANCE || Math.abs(py - restY) > MOVE_TOLERANCE) { schedule(); if (shownFor) hideSoon(); }
   }, true);
-
   document.addEventListener("pointerout", (e) => {
-    if (!anchor) return;
-    const to = e.relatedTarget;
-    if (to && (anchor.contains(to) || to === host)) return;
-    if (e.target !== anchor && !anchor.contains(e.target)) return;
-    cancel(); anchor = null;
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(hide, 350);
+    if (!enabled || e.composedPath().includes(host)) return;
+    if (!e.relatedTarget) { cancel(); px = py = -1; hideSoon(250); return; } // pointer left the window
+    hideSoon();
   }, true);
-
-  host.addEventListener("pointerenter", () => clearTimeout(hideTimer));
-  host.addEventListener("pointerleave", () => { hideTimer = setTimeout(hide, 250); });
+  host.addEventListener("pointerenter", () => { onCard = true; clearTimeout(hideTimer); });
+  host.addEventListener("pointerleave", () => { onCard = false; hideSoon(250); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); }, true);
-  addEventListener("scroll", () => { if (!host.matches(":hover")) hide(); }, { passive: true, capture: true });
+  // Scrolling moves links under a resting pointer: hide the (now misplaced) card, then look again once scrolling stops.
+  addEventListener("scroll", () => { if (!host.matches(":hover")) { hide(); if (px >= 0) schedule(); } }, { passive: true, capture: true });
   (document.body || document.documentElement).append(host);
 
   // ---- prefetch visible links, viewport first ----

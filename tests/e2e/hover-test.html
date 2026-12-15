@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>hover test</title>
+<style>body{font:15px system-ui;margin:0;padding:20px;width:900px} a.tile{display:flex;gap:14px;height:200px;margin:0 0 24px;padding:16px;border:1px solid #ccc;border-radius:10px;color:#123;text-decoration:none} a.tile img{width:120px;height:120px;background:#9bd} a.tile h3{margin:0 0 8px} #pad{height:1500px}</style>
+<div id=list>
+<a class=tile id=t0 href="https://codegeist2026.devpost.com/?ref_feature=challenge"><img alt=""><div><h3>Codegeist 2026 (tile 0)</h3><p><span>about 1 month left</span> · <b>$30,000 in prizes</b></p></div></a>
+<a class=tile id=t1 href="https://twilio.devpost.com/?ref_feature=challenge"><img alt=""><div><h3>Twilio Voice AI Hackathon (tile 1)</h3><p><span>Online</span> · <b>4164 participants</b></p></div></a>
+<a class=tile id=t2 href="https://cloud9.devpost.com/?ref_feature=challenge"><img alt=""><div><h3>Cloud9 x JetBrains (tile 2)</h3><p><span>Online</span></p></div></a>
+<a class=tile id=t3 href="https://www.wikipedia.org/"><img alt=""><div><h3>Wikipedia (tile 3)</h3></div></a>
+</div><div id=pad></div>
+<script>setTimeout(()=>{const a=document.createElement('a');a.className='tile';a.id='t4';a.href='https://www.cwa.gov.tw/';a.innerHTML='<img alt=""><div><h3>CWA (tile 4, added later)</h3></div>';document.getElementById('list').append(a)},1500)</script>
