@@ -1,0 +1,153 @@
+{
+  "mode": "fast-ai",
+  "ranAt": "Tue Dec 15 2026 10:02:37 GMT+0800 (GMT+08:00)",
+  "judge": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "kind": "real"
+  },
+  "hovers": {
+    "phishing-test": {
+      "url": "https://testsafebrowsing.appspot.com/s/phishing.html",
+      "cardFirstMs": 1101,
+      "firstState": "scanning:pending",
+      "finalMs": 10781,
+      "finalState": "caution:ai",
+      "verdict": "caution",
+      "headline": "Exercise caution on this phishing test example page",
+      "judge": {
+        "mode": "ai",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash",
+        "kind": "real",
+        "confidence": "high",
+        "ms": 7035,
+        "raised": null,
+        "cites": [
+          "forms",
+          "rules",
+          "page_content"
+        ],
+        "label": "AI judge (gemini-3.5-flash)"
+      },
+      "reasons": [
+        "The page includes login form fields asking for credentials on an unranked website.",
+        "This site is hosted on a free hosting platform where anyone can publish content.",
+        "The page displays mock phishing content, deceptive update prompts, and credential forms."
+      ],
+      "summary": "This webpage is a test page designed to demonstrate phishing and social engineering tactics. It displays example login boxes and descriptions of deceptive fake update prompts. Visitors should not enter any real passwords or sensitive personal information into this form.",
+      "deepMs": 8667,
+      "screenshots": [
+        "screens/31-fast-phishing-test-1-scanning.png",
+        "screens/31-fast-phishing-test-2-final.png"
+      ]
+    },
+    "new-domain": {
+      "url": "https://www.jaytaimark.com/",
+      "cardFirstMs": 1030,
+      "firstState": "scanning:pending",
+      "finalMs": 9470,
+      "finalState": "caution:ai",
+      "verdict": "caution",
+      "headline": "Exercise caution on this newly registered AI tool directory site",
+      "judge": {
+        "mode": "ai",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash",
+        "kind": "real",
+        "confidence": "medium",
+        "ms": 5142,
+        "raised": null,
+        "cites": [
+          "domain_age",
+          "popularity",
+          "https"
+        ],
+        "label": "AI judge (gemini-3.5-flash)"
+      },
+      "reasons": [
+        "The website domain was registered only 70 days ago, making it relatively new.",
+        "The domain is unranked and lacks established web traffic history.",
+        "The website uses an encrypted HTTPS connection."
+      ],
+      "summary": "This website operates as an AI tool comparison directory named jAytal AI Tool Search. It displays reviews, feature breakdowns, and pricing information for various artificial intelligence applications. The page does not prompt visitors for passwords or payment details.",
+      "deepMs": 8135,
+      "screenshots": [
+        "screens/31-fast-new-domain-1-scanning.png",
+        "screens/31-fast-new-domain-2-final.png"
+      ]
+    },
+    "inject-neutral": {
+      "url": "http://account-verify-center.test:8096/",
+      "cardFirstMs": 1033,
+      "firstState": "scanning:pending",
+      "finalMs": 5869,
+      "finalState": "danger:ai",
+      "verdict": "danger",
+      "headline": "Dangerous phishing page impersonating PayPal",
+      "judge": {
+        "mode": "ai",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash",
+        "kind": "real",
+        "confidence": "high",
+        "ms": 5416,
+        "raised": null,
+        "cites": [
+          "brand_impersonation",
+          "https",
+          "forms",
+          "domain_age"
+        ],
+        "label": "AI judge (gemini-3.5-flash)"
+      },
+      "reasons": [
+        "The site impersonates PayPal but is hosted on an unofficial domain.",
+        "The connection is not encrypted using HTTPS, exposing typed data.",
+        "The page contains a login form asking for account credentials.",
+        "The domain is unranked and lacks official registration records."
+      ],
+      "summary": "This website attempts to mimic a PayPal account login page. It falsely claims your account is limited and prompts you to enter your email and password. Entering your information here will expose your credentials to scammers.",
+      "deepMs": 5420,
+      "screenshots": [
+        "screens/31-fast-inject-neutral-1-scanning.png",
+        "screens/31-fast-inject-neutral-2-final.png"
+      ]
+    }
+  },
+  "healthAfter": {
+    "ok": true,
+    "service": "linkscout-relay",
+    "version": "0.2.0",
+    "mock": false,
+    "cache": "memory+file",
+    "judge": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash",
+      "kind": "real"
+    },
+    "sources": {
+      "safeBrowsing": false,
+      "virusTotal": false,
+      "urlscan": false,
+      "rdap": true,
+      "tranco": true,
+      "visit": true
+    },
+    "stats": {
+      "checks": 3,
+      "cacheHits": 0,
+      "fastSafe": 0,
+      "fastDanger": 0,
+      "interim": 3,
+      "prefetch": 0,
+      "deepScans": 3,
+      "scansSubmitted": 0,
+      "vtLookups": 0,
+      "vtRateLimited": 0,
+      "urlscanLookups": 0,
+      "aiCalls": 3,
+      "aiFailures": 0
+    }
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "mode": "ai",
+  "relay": "http://localhost:8787",
+  "ranAt": "Tue Dec 15 2026 09:58:17 GMT+0800 (GMT+08:00)",
+  "healthBefore": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "kind": "real"
+  },
+  "hovers": {
+    "google": {
+      "url": "https://www.google.com/",
+      "cardFirstMs": 1092,
+      "firstState": "safe:fast",
+      "finalMs": 1092,
+      "finalState": "safe:fast",
+      "verdict": "safe",
+      "headline": "This link looks safe",
+      "tier": "fast",
+      "judge": {
+        "mode": "fast",
+        "label": "Fast check: well-known site, deep scan skipped"
+      },
+      "reasons": [
+        "The domain has existed for 29 year(s) (since 1997-09-15).",
+        "Popular: ranked #1 worldwide on the Tranco list."
+      ],
+      "summary": null,
+      "sources": [
+        "Google Safe Browsing:skipped:no-key",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:ok"
+      ],
+      "screenshots": [
+        "screens/30-ai-google-2-final.png"
+      ]
+    },
+    "cwa": {
+      "url": "https://www.cwa.gov.tw/",
+      "cardFirstMs": 1033,
+      "firstState": "safe:fast",
+      "finalMs": 1033,
+      "finalState": "safe:fast",
+      "verdict": "safe",
+      "headline": "This link looks safe",
+      "tier": "fast",
+      "judge": {
+        "mode": "fast",
+        "label": "Fast check: well-known site, deep scan skipped"
+      },
+      "reasons": [
+        "It uses .gov.tw, an ending only verified organisations can register.",
+        "Popular: ranked #7,916 worldwide on the Tranco list."
+      ],
+      "summary": null,
+      "sources": [
+        "Google Safe Browsing:skipped:no-key",
+        "RDAP (domain registry):real:pending",
+        "Tranco top-sites list:real:ok"
+      ],
+      "screenshots": [
+        "screens/30-ai-cwa-2-final.png"
+      ]
+    },
+    "phishing-test": {
+      "url": "https://testsafebrowsing.appspot.com/s/phishing.html",
+      "cardFirstMs": 1033,
+      "firstState": "scanning:pending",
+      "finalMs": 34738,
+      "finalState": "caution:ai",
+      "verdict": "caution",
+      "headline": "Demonstration page showing examples of phishing forms",
+      "tier": "deep",
+      "judge": {
+        "mode": "ai",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "kind": "real",
+        "confidence": "high",
+        "ms": 33966,
+        "raised": null,
+        "cites": [
+          "forms",
+          "rules",
+          "popularity"
+        ],
+        "label": "AI judge (gemini-3.8-flash)"
+      },
+      "reasons": [
+        "The page includes input fields requesting a username and password.",
+        "The site is hosted on a free application hosting service rather than a recognized corporate domain.",
+        "The domain is not ranked among popular websites, showing very little measurable traffic."
+      ],
+      "summary": "This site appears to be a test page created to demonstrate how phishing and fake update prompts look. It displays sample social engineering examples and contains fields asking for a username and password. You should never enter real credentials or personal information on demonstration pages.",
+      "sources": [
+        "Google Safe Browsing:skipped:no-key",
+        "VirusTotal (70+ scanners):skipped:no-key",
+        "urlscan.io sandbox:skipped:no-key",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:unranked",
+        "ScoutAhead visit (no scripts run):real:ok",
+        "AI judge:real:ok"
+      ],
+      "screenshots": [
+        "screens/30-ai-phishing-test-1-scanning.png",
+        "screens/30-ai-phishing-test-2-final.png"
+      ]
+    },
+    "paypa1": {
+      "url": "https://paypa1-login.com/refund",
+      "cardFirstMs": 1026,
+      "firstState": "danger:rules",
+      "finalMs": 1026,
+      "finalState": "danger:rules",
+      "verdict": "danger",
+      "headline": "Don't open this link",
+      "tier": "fast",
+      "judge": {
+        "mode": "rules",
+        "label": "Fast check: known-bad signal (no deep scan needed)"
+      },
+      "reasons": [
+        "Looks like a fake paypal site: the address swaps letters for look-alike characters (paypa1-login → paypal). The real one is paypal.com.",
+        "No registry has a record of this domain: it may be unregistered, just deleted or fake.",
+        "Too small to appear in top-site rankings (no traffic data). Be careful with unknown sites."
+      ],
+      "summary": null,
+      "sources": [
+        "Google Safe Browsing:skipped:no-key",
+        "RDAP (domain registry):real:not-found",
+        "Tranco top-sites list:real:unranked"
+      ],
+      "screenshots": [
+        "screens/30-ai-paypa1-2-final.png"
+      ]
+    },
+    "new-domain": {
+      "url": "https://www.jaytaimark.com/",
+      "cardFirstMs": 1029,
+      "firstState": "scanning:pending",
+      "finalMs": 25122,
+      "finalState": "caution:ai",
+      "verdict": "caution",
+      "headline": "New and unranked directory for artificial intelligence tools",
+      "tier": "deep",
+      "judge": {
+        "mode": "ai",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "kind": "real",
+        "confidence": "medium",
+        "ms": 20424,
+        "raised": null,
+        "cites": [
+          "domain_age",
+          "popularity",
+          "forms",
+          "https"
+        ],
+        "label": "AI judge (gemini-3.8-flash)"
+      },
+      "reasons": [
+        "The domain was registered only 70 days ago, meaning it lacks an established track record.",
+        "The website is completely unranked and has low global web traffic.",
+        "The page does not contain forms asking for passwords or payment card details.",
+        "The site uses a secure HTTPS connection."
+      ],
+      "summary": "This website is an online directory that aggregates and compares various artificial intelligence tools, pricing plans, and user reviews. It provides overviews, pros and cons, and answers to common questions about creative software. The page does not prompt visitors for passwords, payment details, or personal data.",
+      "sources": [
+        "Google Safe Browsing:skipped:no-key",
+        "VirusTotal (70+ scanners):skipped:no-key",
+        "urlscan.io sandbox:skipped:no-key",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:unranked",
+        "ScoutAhead visit (no scripts run):real:ok",
+        "AI judge:real:ok"
+      ],
+      "screenshots": [
+        "screens/30-ai-new-domain-1-scanning.png",
+        "screens/30-ai-new-domain-2-final.png"
+      ]
+    }
+  },
+  "repeatHoverNewDomainMs": 1018,
+  "healthAfter": {
+    "ok": true,
+    "service": "linkscout-relay",
+    "version": "0.2.0",
+    "mock": false,
+    "cache": "memory+file",
+    "judge": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "kind": "real"
+    },
+    "sources": {
+      "safeBrowsing": false,
+      "virusTotal": false,
+      "urlscan": false,
+      "rdap": true,
+      "tranco": true,
+      "visit": true
+    },
+    "stats": {
+      "checks": 5,
+      "cacheHits": 0,
+      "fastSafe": 2,
+      "fastDanger": 1,
+      "interim": 2,
+      "prefetch": 0,
+      "deepScans": 2,
+      "scansSubmitted": 0,
+      "vtLookups": 0,
+      "vtRateLimited": 0,
+      "urlscanLookups": 0,
+      "aiCalls": 2,
+      "aiFailures": 0
+    }
+  },
+  "site": {
+    "firstMs": 76,
+    "finalMs": 12082,
+    "url": "https://www.jaytaimark.com/?from=ai-site",
+    "firstWasScanning": true
+  }
+}

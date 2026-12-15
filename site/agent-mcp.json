@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "link_scout",
+  "front_man": "link_scout_assistant",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host. The ScoutAhead relay's own MCP tools are at https://scoutahead.jayren1121.workers.dev/mcp."
+}

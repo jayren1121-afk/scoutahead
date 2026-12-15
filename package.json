@@ -1,0 +1,25 @@
+{
+  "name": "agentic-linkscout",
+  "version": "1.0.0",
+  "description": "ScoutAhead: before you click, AI scouts the link. Open agentic website + MCP relay + Chrome extension.",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "relay": "node relay/server.mjs",
+    "relay:mock": "node relay/server.mjs --mock --port 8788",
+    "site": "node ${AGENTIC_WEB:-/tmp/agentic-web}/skills/agentify-website/scripts/serve_site.mjs site --port 8090",
+    "testpage": "python3 -m http.server 8095 --bind 127.0.0.1 --directory testpage",
+    "build": "cd site && node ${AGENTIC_WEB:-/tmp/agentic-web}/skills/agentify-website/scripts/build_network.mjs link_scout.hocon --manifest agent-manifest.json",
+    "check": "cd site && node ${AGENTIC_WEB:-/tmp/agentic-web}/skills/agentify-website/scripts/build_network.mjs link_scout.hocon --manifest agent-manifest.json --check",
+    "test": "node --test tests/unit.test.mjs tests/linking/linking.test.mjs",
+    "e2e": "node tests/e2e/screens.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.65"
+  },
+  "private": true
+}

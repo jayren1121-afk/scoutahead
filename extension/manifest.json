@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "ScoutAhead — AI scouts links before you click",
+  "short_name": "ScoutAhead",
+  "version": "0.2.0",
+  "description": "Rest your mouse on any link for one second to see if it is safe, how popular it is and what the page says — before you click.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8787/*",
+    "http://127.0.0.1:8787/*",
+    "https://*.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "ScoutAhead",
+    "default_popup": "options.html"
+  }
+}

@@ -1,0 +1,18 @@
+# Cloudflare Workers config. Site (static assets) and relay share one Worker on workers.dev.
+name = "scoutahead"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "../site"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/mcp", "/mcp/*", "/health"]
+
+[[kv_namespaces]]
+binding = "LINKSCOUT_KV"
+id = "b9f8877c53f041d392e68fc6685f5ab4"
+
+[vars]
+MOCK = "0"
+LLM_MODEL = "gemini-3.5-flash"

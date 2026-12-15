@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "link_scout"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

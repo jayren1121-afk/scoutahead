@@ -1,0 +1,1 @@
+{"ok": true, "url": "https://www.google.com/", "verdict": "safe", "headline": "This link looks safe", "reasons": ["Test fixture: stands in for the relay; no network is used."], "sources": [], "status": "final", "judge": {"mode": "rules", "label": "Test fixture"}}

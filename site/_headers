@@ -1,0 +1,5 @@
+# Public agent-network files must be readable by other agentic sites.
+/*.json
+  Access-Control-Allow-Origin: *
+/.well-known/*
+  Access-Control-Allow-Origin: *

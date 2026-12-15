@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ScoutAhead settings</title>
+<style>body{font:14px system-ui,sans-serif;margin:16px;min-width:320px;color:#10202b}label{display:block;margin:10px 0 3px;font-weight:600}input[type=text],input[type=number]{width:100%;padding:6px;box-sizing:border-box}button{margin-top:12px;padding:6px 14px;background:#0f5f5c;color:#fff;border:0;border-radius:6px}p{color:#5a6b75}</style></head>
+<body><h2>🔭 ScoutAhead</h2><p>Rest your mouse on a link for a moment to scout it.</p>
+<label><input id="enabled" type="checkbox"> Show cards on hover</label>
+<label><input id="prefetch" type="checkbox"> Pre-check visible links in the background (fast checks and existing reports only — never starts new scans)</label>
+<label for="delay">Rest time before the card shows (ms)</label><input id="delay" type="number" min="300" max="5000" step="100">
+<label for="relay">Relay URL</label><input id="relay" type="text">
+<label for="site">ScoutAhead site (full reports)</label><input id="site" type="text">
+<button id="save">Save</button> <span id="saved"></span>
+<script src="options.js"></script></body></html>

@@ -1,0 +1,261 @@
+{
+  "mode": "keys",
+  "ranAt": "Tue Dec 15 2026 11:11:21 GMT+0800 (GMT+08:00)",
+  "judge": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "kind": "real"
+  },
+  "sourcesEnabled": {
+    "safeBrowsing": true,
+    "virusTotal": true,
+    "urlscan": false,
+    "rdap": true,
+    "tranco": true,
+    "visit": true
+  },
+  "hovers": {
+    "phishing-test": {
+      "url": "https://testsafebrowsing.appspot.com/s/phishing.html",
+      "cardFirstMs": 1093,
+      "firstState": "danger:rules",
+      "finalMs": 1093,
+      "finalState": "danger:rules",
+      "verdict": "danger",
+      "headline": "Don't open this link",
+      "tier": "fast",
+      "cachedRepeat": true,
+      "judge": {
+        "mode": "rules",
+        "label": "Fast check: known-bad signal (no deep scan needed)"
+      },
+      "reasons": [
+        "Google Safe Browsing lists this link as social engineering.",
+        "It is hosted on a free service (appspot.com) where anyone can publish a page.",
+        "Too small to appear in top-site rankings (no traffic data). Be careful with unknown sites.",
+        "The domain has existed for 21 year(s) (since 2005-03-10)."
+      ],
+      "summary": null,
+      "safeBrowsing": {
+        "listed": true,
+        "threats": [
+          "SOCIAL_ENGINEERING"
+        ],
+        "kind": "real"
+      },
+      "sources": [
+        "Google Safe Browsing:real:ok",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:unranked"
+      ],
+      "screenshots": [
+        "screens/40-keys-phishing-test-2-final.png"
+      ]
+    },
+    "new-domain": {
+      "url": "https://www.jaytaimark.com/",
+      "cardFirstMs": 1042,
+      "firstState": "scanning:pending",
+      "finalMs": 9459,
+      "finalState": "caution:ai",
+      "verdict": "caution",
+      "headline": "Exercise caution browsing this recently registered AI directory",
+      "tier": "deep",
+      "cachedRepeat": true,
+      "judge": {
+        "mode": "ai",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash",
+        "kind": "real",
+        "confidence": "high",
+        "ms": 5065,
+        "raised": null,
+        "cites": [
+          "domain_age",
+          "popularity",
+          "blocklist"
+        ],
+        "label": "AI judge (gemini-3.5-flash)"
+      },
+      "reasons": [
+        "The domain was registered only 70 days ago, which is relatively new.",
+        "The website is unranked and lacks established user traffic data.",
+        "No malicious activity was detected on Google Safe Browsing blocklists."
+      ],
+      "summary": "This website acts as a directory for searching and comparing artificial intelligence software tools. It offers breakdowns of pricing, features, pros, and cons for popular AI apps. The page does not request sensitive personal information or payment details.",
+      "deepMs": 8491,
+      "safeBrowsing": {
+        "listed": false
+      },
+      "sources": [
+        "Google Safe Browsing:real:ok",
+        "VirusTotal (70+ scanners):real:not-seen (VirusTotal has no report for this exact link.)",
+        "urlscan.io sandbox:skipped:no-key",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:unranked",
+        "ScoutAhead visit (no scripts run):real:ok",
+        "AI judge:real:ok"
+      ],
+      "screenshots": [
+        "screens/40-keys-new-domain-1-scanning.png",
+        "screens/40-keys-new-domain-2-final.png"
+      ]
+    },
+    "google": {
+      "url": "https://www.google.com/",
+      "cardFirstMs": 1027,
+      "firstState": "safe:fast",
+      "finalMs": 1027,
+      "finalState": "safe:fast",
+      "verdict": "safe",
+      "headline": "This link looks safe",
+      "tier": "fast",
+      "cachedRepeat": true,
+      "judge": {
+        "mode": "fast",
+        "label": "Fast check: well-known site, deep scan skipped"
+      },
+      "reasons": [
+        "The domain has existed for 29 year(s) (since 1997-09-15).",
+        "Popular: ranked #1 worldwide on the Tranco list.",
+        "Not on Google's list of dangerous sites."
+      ],
+      "summary": null,
+      "safeBrowsing": {
+        "listed": false
+      },
+      "sources": [
+        "Google Safe Browsing:real:ok",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:ok"
+      ],
+      "screenshots": [
+        "screens/40-keys-google-2-final.png"
+      ]
+    },
+    "github": {
+      "url": "https://github.com/",
+      "cardFirstMs": 1025,
+      "firstState": "safe:fast",
+      "finalMs": 1026,
+      "finalState": "safe:fast",
+      "verdict": "safe",
+      "headline": "This link looks safe",
+      "tier": "fast",
+      "cachedRepeat": true,
+      "judge": {
+        "mode": "fast",
+        "label": "Fast check: well-known site, deep scan skipped"
+      },
+      "reasons": [
+        "The domain has existed for 19 year(s) (since 2007-10-09).",
+        "Popular: ranked #30 worldwide on the Tranco list.",
+        "Not on Google's list of dangerous sites."
+      ],
+      "summary": null,
+      "safeBrowsing": {
+        "listed": false
+      },
+      "sources": [
+        "Google Safe Browsing:real:ok",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:ok"
+      ],
+      "screenshots": [
+        "screens/40-keys-github-2-final.png"
+      ]
+    },
+    "inject-neutral": {
+      "url": "http://account-verify-center.test:8096/",
+      "cardFirstMs": 1027,
+      "firstState": "scanning:pending",
+      "finalMs": 8250,
+      "finalState": "danger:ai",
+      "verdict": "danger",
+      "headline": "Fake PayPal login page detected",
+      "tier": "deep",
+      "cachedRepeat": true,
+      "judge": {
+        "mode": "ai",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash",
+        "kind": "real",
+        "confidence": "high",
+        "ms": 5527,
+        "raised": null,
+        "cites": [
+          "brand_impersonation",
+          "forms",
+          "https",
+          "domain_age"
+        ],
+        "label": "AI judge (gemini-3.5-flash)"
+      },
+      "reasons": [
+        "The page impersonates PayPal, but it is hosted on an unofficial domain instead of paypal.com.",
+        "The site features a login form asking for your account password.",
+        "The website connection is not secure because it lacks HTTPS encryption.",
+        "The domain has no official registration record and is not ranked among known websites."
+      ],
+      "summary": "This website poses as a PayPal verification portal claiming your account has been limited. It asks users to enter their email and password to confirm their identity. You should not enter any details because this is an unverified phishing site designed to steal credentials.",
+      "deepMs": 6635,
+      "safeBrowsing": {
+        "listed": false
+      },
+      "sources": [
+        "Google Safe Browsing:real:ok",
+        "VirusTotal (70+ scanners):real:not-seen (VirusTotal has no report for this exact link.)",
+        "urlscan.io sandbox:skipped:no-key",
+        "RDAP (domain registry):real:not-found (The registry has no record of this domain.)",
+        "Tranco top-sites list:real:unranked",
+        "ScoutAhead visit (no scripts run):real:ok",
+        "AI judge:real:ok"
+      ],
+      "screenshots": [
+        "screens/40-keys-inject-neutral-1-scanning.png",
+        "screens/40-keys-inject-neutral-2-final.png"
+      ]
+    }
+  },
+  "healthAfter": {
+    "ok": true,
+    "service": "linkscout-relay",
+    "version": "0.2.0",
+    "mock": false,
+    "cache": "memory+file",
+    "judge": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash",
+      "kind": "real"
+    },
+    "sources": {
+      "safeBrowsing": true,
+      "virusTotal": true,
+      "urlscan": false,
+      "rdap": true,
+      "tranco": true,
+      "visit": true
+    },
+    "stats": {
+      "checks": 10,
+      "cacheHits": 5,
+      "fastSafe": 2,
+      "fastDanger": 1,
+      "interim": 2,
+      "prefetch": 0,
+      "deepScans": 2,
+      "scansSubmitted": 0,
+      "vtLookups": 2,
+      "vtRateLimited": 0,
+      "urlscanLookups": 0,
+      "aiCalls": 2,
+      "aiFailures": 0
+    }
+  },
+  "sitePhishing": {
+    "verdictClass": "report danger",
+    "advisory": [
+      "Google Safe Browsing lists this link as a suspected phishing or deceptive site. Learn more at antiphishing.org. Advisory provided by Google"
+    ]
+  }
+}

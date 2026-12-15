@@ -1,0 +1,82 @@
+{
+  "brand": "ScoutAhead Assistant",
+  "networks": [
+    {
+      "name": "link_scout",
+      "front_man": "link_scout_assistant",
+      "hocon": "./link_scout.network.json",
+      "description": "Before you click, AI scouts the link: a plain safety verdict, domain age, popularity and a short summary for any web address.",
+      "tags": [
+        "agentified-website",
+        "security",
+        "link-safety"
+      ],
+      "sample_queries": [
+        "Is https://paypa1-login.com safe to open?",
+        "Check https://www.cwa.gov.tw before I visit it and tell me what the page is about.",
+        "Compare https://www.google.com and http://testsafebrowsing.appspot.com/s/phishing.html.",
+        "Which links did I check so far, and which ones were risky?",
+        "Can you log in to this site for me and change my password?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://scoutahead.jayren1121.workers.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the ScoutAhead relay (MCP) in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "link_scout",
+    "front_man": "link_scout_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host. The ScoutAhead relay's own MCP tools are at https://scoutahead.jayren1121.workers.dev/mcp."
+  },
+  "theme": {
+    "primary": "#0f5f5c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "link_scout",
+        "front_man": "link_scout_assistant",
+        "aliases": [
+          "link_scout",
+          "link_scout_assistant"
+        ],
+        "url": "link_scout"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_link",
+      "get_link_summary",
+      "list_recent_checks"
+    ]
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "mode": "demo",
+  "relay": "http://localhost:8788",
+  "ranAt": "Tue Dec 15 2026 09:45:42 GMT+0800 (GMT+08:00)",
+  "healthBefore": {
+    "provider": "demo-model",
+    "model": "linkscout-demo-judge",
+    "kind": "demo"
+  },
+  "hovers": {
+    "google": {
+      "url": "https://www.google.com/",
+      "cardFirstMs": 1092,
+      "firstState": "safe:fast",
+      "finalMs": 1092,
+      "finalState": "safe:fast",
+      "verdict": "safe",
+      "headline": "This link looks safe",
+      "tier": "fast",
+      "judge": {
+        "mode": "fast",
+        "label": "Fast check: well-known site, deep scan skipped"
+      },
+      "reasons": [
+        "The domain has existed for 29 year(s) (since 1997-09-15).",
+        "Popular: ranked #1 worldwide on the Tranco list."
+      ],
+      "summary": null,
+      "sources": [
+        "Google Safe Browsing:demo:ok",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:ok"
+      ],
+      "screenshots": [
+        "screens/21-demo-google-2-final.png"
+      ]
+    },
+    "cwa": {
+      "url": "https://www.cwa.gov.tw/",
+      "cardFirstMs": 1034,
+      "firstState": "safe:fast",
+      "finalMs": 1034,
+      "finalState": "safe:fast",
+      "verdict": "safe",
+      "headline": "This link looks safe",
+      "tier": "fast",
+      "judge": {
+        "mode": "fast",
+        "label": "Fast check: well-known site, deep scan skipped"
+      },
+      "reasons": [
+        "It uses .gov.tw, an ending only verified organisations can register.",
+        "Popular: ranked #7,916 worldwide on the Tranco list."
+      ],
+      "summary": null,
+      "sources": [
+        "Google Safe Browsing:demo:ok",
+        "RDAP (domain registry):real:pending",
+        "Tranco top-sites list:real:ok"
+      ],
+      "screenshots": [
+        "screens/21-demo-cwa-2-final.png"
+      ]
+    },
+    "phishing-test": {
+      "url": "https://testsafebrowsing.appspot.com/s/phishing.html",
+      "cardFirstMs": 1026,
+      "firstState": "danger:rules",
+      "finalMs": 1026,
+      "finalState": "danger:rules",
+      "verdict": "danger",
+      "headline": "Don't open this link",
+      "tier": "fast",
+      "judge": {
+        "mode": "rules",
+        "label": "Fast check: known-bad signal (no deep scan needed)"
+      },
+      "reasons": [
+        "Google Safe Browsing lists this link as phishing (demo data).",
+        "It is hosted on a free service (appspot.com) where anyone can publish a page.",
+        "The domain has existed for 21 year(s) (since 2005-03-10)."
+      ],
+      "summary": null,
+      "sources": [
+        "Google Safe Browsing:demo:ok",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:pending"
+      ],
+      "screenshots": [
+        "screens/21-demo-phishing-test-2-final.png"
+      ]
+    },
+    "paypa1": {
+      "url": "https://paypa1-login.com/refund",
+      "cardFirstMs": 1031,
+      "firstState": "danger:rules",
+      "finalMs": 1031,
+      "finalState": "danger:rules",
+      "verdict": "danger",
+      "headline": "Don't open this link",
+      "tier": "fast",
+      "judge": {
+        "mode": "rules",
+        "label": "Fast check: known-bad signal (no deep scan needed)"
+      },
+      "reasons": [
+        "Looks like a fake paypal site: the address swaps letters for look-alike characters (paypa1-login → paypal). The real one is paypal.com.",
+        "No registry has a record of this domain: it may be unregistered, just deleted or fake."
+      ],
+      "summary": null,
+      "sources": [
+        "Google Safe Browsing:demo:ok",
+        "RDAP (domain registry):real:not-found",
+        "Tranco top-sites list:real:pending"
+      ],
+      "screenshots": [
+        "screens/21-demo-paypa1-2-final.png"
+      ]
+    },
+    "new-domain": {
+      "url": "https://www.jaytaimark.com/",
+      "cardFirstMs": 1027,
+      "firstState": "scanning:pending",
+      "finalMs": 5832,
+      "finalState": "caution:ai",
+      "verdict": "caution",
+      "headline": "Be careful with this link",
+      "tier": "deep",
+      "judge": {
+        "mode": "ai",
+        "provider": "demo-model",
+        "model": "linkscout-demo-judge",
+        "kind": "demo",
+        "confidence": "medium",
+        "ms": 4,
+        "raised": null,
+        "cites": [
+          "popularity",
+          "urlscan"
+        ],
+        "label": "AI judge — DEMO model (linkscout-demo-judge)"
+      },
+      "reasons": [
+        "Very few people visit this site, so there is little track record.",
+        "A fresh sandbox visit saw no downloads or malicious behaviour."
+      ],
+      "summary": "The page is titled \"jAytal AI Tool Search – Compare AI Tool Pricing, Plans & Reviews\". It does not ask for a password. (Demo judge: summary built from LinkScout's evidence.)",
+      "sources": [
+        "Google Safe Browsing:demo:ok",
+        "VirusTotal (70+ scanners):demo:ok",
+        "urlscan.io sandbox:demo:ok",
+        "RDAP (domain registry):real:ok",
+        "Tranco top-sites list:real:unranked",
+        "LinkScout visit (no scripts run):real:ok",
+        "AI judge:demo:ok"
+      ],
+      "screenshots": [
+        "screens/21-demo-new-domain-1-scanning.png",
+        "screens/21-demo-new-domain-2-final.png"
+      ]
+    }
+  },
+  "prefetch": {
+    "relayStatsAfterPrefetch": {
+      "checks": 5,
+      "cacheHits": 0,
+      "fastSafe": 2,
+      "fastDanger": 2,
+      "interim": 0,
+      "prefetch": 5,
+      "deepScans": 0,
+      "scansSubmitted": 0,
+      "vtLookups": 0,
+      "vtRateLimited": 0,
+      "urlscanLookups": 0,
+      "aiCalls": 0,
+      "aiFailures": 0
+    }
+  },
+  "repeatHoverNewDomainMs": 1018,
+  "healthAfter": {
+    "ok": true,
+    "service": "linkscout-relay",
+    "version": "0.2.0",
+    "mock": true,
+    "cache": "memory+file",
+    "judge": {
+      "provider": "demo-model",
+      "model": "linkscout-demo-judge",
+      "kind": "demo"
+    },
+    "sources": {
+      "safeBrowsing": false,
+      "virusTotal": false,
+      "urlscan": false,
+      "rdap": true,
+      "tranco": true,
+      "visit": true
+    },
+    "stats": {
+      "checks": 6,
+      "cacheHits": 0,
+      "fastSafe": 2,
+      "fastDanger": 2,
+      "interim": 1,
+      "prefetch": 5,
+      "deepScans": 1,
+      "scansSubmitted": 1,
+      "vtLookups": 0,
+      "vtRateLimited": 0,
+      "urlscanLookups": 0,
+      "aiCalls": 1,
+      "aiFailures": 0
+    }
+  },
+  "site": {
+    "firstMs": 84,
+    "finalMs": 6091,
+    "url": "https://www.jaytaimark.com/?from=demo-site",
+    "firstWasScanning": true
+  }
+}

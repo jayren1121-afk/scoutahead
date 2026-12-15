@@ -1,0 +1,3 @@
+const D = { relayUrl: "https://scoutahead.jayren1121.workers.dev", siteUrl: "https://scoutahead.jayren1121.workers.dev/", delayMs: 1000, enabled: true, prefetch: true };
+chrome.storage.sync.get(D, (s) => { enabled.checked = s.enabled; prefetch.checked = s.prefetch; delay.value = s.delayMs; relay.value = s.relayUrl; site.value = s.siteUrl; });
+save.onclick = () => chrome.storage.sync.set({ enabled: enabled.checked, prefetch: prefetch.checked, delayMs: Math.max(300, Number(delay.value) || 1000), relayUrl: relay.value.trim() || D.relayUrl, siteUrl: site.value.trim() || D.siteUrl }, () => { saved.textContent = "Saved. Reload open tabs."; });
