@@ -47,9 +47,7 @@ export async function handleLlm(request, env) {
   if (!env.GEMINI_API_KEY) return text("The assistant is not available right now." + FALLBACK_HINT, 503);
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (!(await underLimit(env.LINKSCOUT_KV, ip))) {
-    return text("You have used the free chat allowance for this hour. Please try again later." + FALLBACK_HINT, 429, { "Retry-After": "3600" });
-  }
+  if (!(await underLimit(env.LINKSCOUT_KV, ip))) return allowanceReply(request);
 
   const raw = await request.text();
   if (raw.length > MAX_BODY_BYTES) return text("That message is too long for the free assistant.", 413);
@@ -82,7 +80,7 @@ export async function handleLlm(request, env) {
     if (!retry) break;
   }
   if (!up) {
-    if (lastStatus === 429) return text("The free AI allowance is busy or used up for now. Please try again in a little while." + FALLBACK_HINT, 429);
+    if (lastStatus === 429) return allowanceReply(request, body);
     if (lastStatus >= 500 || lastStatus === 404) return text("The AI model is having a problem. Please try again in a moment." + FALLBACK_HINT, 502);
     return text("The assistant could not answer that request. Try rephrasing it, or use the quick-check box above.", 502);
   }
@@ -92,4 +90,27 @@ export async function handleLlm(request, env) {
     "X-Nsdeploy-LLM-Route": "scoutahead-gemini",
   });
   return new Response(up.body, { status: 200, headers });
+}
+
+// When the free allowance is used up, answer HTTP 200 with an ordinary assistant reply, so the chat shows a
+// polite message instead of an error. Streaming requests get the same message as an SSE stream.
+export const ALLOWANCE_MESSAGE = "Sorry, the free chat allowance is temporarily used up. Please try again later. If you have your own API key (for example from Otari, OpenAI or Anthropic), open AI model settings below the chat, enter it and select Save and start to keep chatting. You can still check any link with the quick-check box.";
+
+async function allowanceReply(request, parsed) {
+  let body = parsed;
+  if (!body) { try { body = JSON.parse(await request.text()); } catch { body = {}; } }
+  const model = "scoutahead-free-assistant";
+  const id = "chatcmpl-allowance-" + Date.now().toString(36);
+  const created = Math.floor(Date.now() / 1000);
+  const common = { "Cache-Control": "no-store", "X-Nsdeploy-LLM-Route": "scoutahead-allowance" };
+  if (body && body.stream === true) {
+    const chunk = (delta, finish) => "data: " + JSON.stringify({ id, object: "chat.completion.chunk", created, model, choices: [{ index: 0, delta, finish_reason: finish }] }) + "\n\n";
+    const sse = chunk({ role: "assistant", content: ALLOWANCE_MESSAGE }, null) + chunk({}, "stop") + "data: [DONE]\n\n";
+    return new Response(sse, { status: 200, headers: { "Content-Type": "text/event-stream; charset=utf-8", ...common } });
+  }
+  return new Response(JSON.stringify({
+    id, object: "chat.completion", created, model,
+    choices: [{ index: 0, message: { role: "assistant", content: ALLOWANCE_MESSAGE }, finish_reason: "stop" }],
+    usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+  }), { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", ...common } });
 }

@@ -239,9 +239,13 @@ body > dialog button { margin-right: 8px; }
 .ask-block { margin-top:34px; padding-top:6px; border-top:2px solid var(--line); }
 .ask-block .assistant { margin-top:18px; }
 .ask-block .assistant h3 { margin:0 0 6px; font-size:20px; color:var(--teal); }
-/* The assistant is free for visitors: no key, no provider settings. The settings mount stays in
-   the page (the runtime needs it) but is not shown. */
-#agent-app [data-ns-slot="settings"] { display:none !important; }
+/* The assistant is free for visitors and needs no key. Anyone who wants to use their own
+   AI key (Otari, OpenAI, Anthropic, ...) can open this small, collapsed-by-default section.
+   The key is kept in the browser and sent straight to the chosen provider, never to ScoutAhead. */
+#agent-app [data-ns-slot="settings"] { display:block; margin-top:6px; }
+#agent-app [data-ns-slot="settings"] .ns-settings { border:1px solid var(--line); border-radius:10px; background:#fbfcfc; }
+#agent-app [data-ns-slot="settings"] .ns-settings > summary { padding:6px 10px; font-size:13px; color:var(--muted); cursor:pointer; }
+#agent-app [data-ns-slot="settings"] .ns-settings-body { max-height:44vh; overflow:auto; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
 @media (max-width:800px) { #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 520px; } }
 .unread-badge { display:inline-block; min-width:18px; padding:0 6px; border-radius:999px; background:#dc1e1e; color:#fff; font-size:12px; font-weight:700; line-height:18px; text-align:center; vertical-align:middle; }

@@ -43,9 +43,11 @@ test("llm proxy: per-IP hourly limit gives a friendly text refusal that points t
   assert.equal(await underLimit(store, "9.9.9.9", t0 + 3600000, 5), true, "a new hour starts again");
   const env = { GEMINI_API_KEY: "k", LINKSCOUT_KV: { get: async () => "9999", put: async () => {} } };
   const res = await handleLlm(mkReq({ headers: { Origin: "https://scoutahead.example.dev", "CF-Connecting-IP": "5.5.5.5" } }), env);
-  assert.equal(res.status, 429);
-  assert.match(res.headers.get("Content-Type"), /^text\/plain/);
-  assert.match(await res.text(), /quick-check box.*extension/);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("Content-Type"), /^application\/json/);
+  const j = await res.json();
+  assert.equal(j.object, "chat.completion");
+  assert.match(j.choices[0].message.content, /allowance is temporarily used up.*AI model settings/);
 });
 
 test("llm proxy: upstream quota error becomes a friendly message", async () => {
@@ -53,9 +55,10 @@ test("llm proxy: upstream quota error becomes a friendly message", async () => {
   globalThis.fetch = async () => new Response('{"error":{"message":"quota exceeded for key AIza-whatever"}}', { status: 429 });
   try {
     const res = await handleLlm(mkReq({ headers: { Origin: "https://scoutahead.example.dev" } }), { GEMINI_API_KEY: "k" });
-    assert.equal(res.status, 429);
-    const msg = await res.text();
-    assert.match(msg, /quick-check box/);
+    assert.equal(res.status, 200);
+    const j = await res.json();
+    const msg = j.choices[0].message.content;
+    assert.match(msg, /AI model settings/);
     assert.ok(!/AIza|quota exceeded/.test(msg));
   } finally { globalThis.fetch = realFetch; }
 });
@@ -71,5 +74,34 @@ test("llm proxy: tries the next model when one model's daily quota is used up", 
     const res = await handleLlm(mkReq({ headers: { Origin: "https://scoutahead.example.dev" } }), { GEMINI_API_KEY: "k", CHAT_MODELS: "m1,m2" });
     assert.equal(res.status, 200);
     assert.deepEqual(tried, ["m1", "m2"]);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+
+test("llm proxy: used-up allowance answers HTTP 200 as an SSE stream when stream is true", async () => {
+  const env = { GEMINI_API_KEY: "k", LINKSCOUT_KV: { get: async () => "9999", put: async () => {} } };
+  const res = await handleLlm(mkReq({ headers: { Origin: "https://scoutahead.example.dev" } }, { messages: [{ role: "user", content: "hi" }], stream: true }), env);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("Content-Type"), /^text\/event-stream/);
+  const body = await res.text();
+  const lines = body.split("\n").filter((l) => l.startsWith("data:"));
+  assert.equal(lines.at(-1).trim(), "data: [DONE]");
+  const first = JSON.parse(lines[0].slice(5));
+  assert.equal(first.object, "chat.completion.chunk");
+  assert.match(first.choices[0].delta.content, /AI model settings/);
+  assert.equal(JSON.parse(lines[1].slice(5)).choices[0].finish_reason, "stop");
+});
+
+test("llm proxy: upstream quota used up answers HTTP 200 with a chat completion (stream and plain)", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("{}", { status: 429 });
+  try {
+    for (const stream of [true, false]) {
+      const res = await handleLlm(mkReq({ headers: { Origin: "https://scoutahead.example.dev" } }, { messages: [{ role: "user", content: "hi" }], stream }), { GEMINI_API_KEY: "k" });
+      assert.equal(res.status, 200);
+      const t = await res.text();
+      assert.match(t, /allowance is temporarily used up/);
+      assert.equal(t.includes("[DONE]"), stream);
+    }
   } finally { globalThis.fetch = realFetch; }
 });
